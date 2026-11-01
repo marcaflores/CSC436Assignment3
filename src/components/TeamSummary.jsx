@@ -1,4 +1,3 @@
-import { getLineupStats } from '../utils/teamStats'
 import Icon from './Icon'
 
 function getOutcome(result) {
@@ -7,8 +6,8 @@ function getOutcome(result) {
   return { label: 'Drew', tone: 'idle' }
 }
 
-function TeamSummary({ squad, formationKey, assignments, teamLabel, opponent, matchResult, onSimulate }) {
-  const stats = getLineupStats(squad, formationKey, assignments)
+// Lineup stats come from App, which already works them out for the match simulator.
+function TeamSummary({ squadSize, stats, teamLabel, opponent, matchResult, onSimulate }) {
   const { filledSlots, totalSlots, isComplete } = stats
   const averageRating = Math.round(stats.averageRating)
   const outcome = matchResult ? getOutcome(matchResult) : null
@@ -24,7 +23,7 @@ function TeamSummary({ squad, formationKey, assignments, teamLabel, opponent, ma
         <span className="team-summary__label">Avg. rating</span>
       </div>
       <div className="team-summary__stat">
-        <span className="team-summary__value">{squad.length}</span>
+        <span className="team-summary__value">{squadSize}</span>
         <span className="team-summary__label">Squad size</span>
       </div>
 
@@ -37,7 +36,7 @@ function TeamSummary({ squad, formationKey, assignments, teamLabel, opponent, ma
         </p>
       )}
 
-      {squad.length === 0 ? (
+      {squadSize === 0 ? (
         <p className="team-summary__badge team-summary__badge--idle">Build your squad to get started</p>
       ) : !isComplete ? (
         <p className="team-summary__badge team-summary__badge--warning">

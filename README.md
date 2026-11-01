@@ -4,6 +4,8 @@ Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev)
 
 **Live site:** [letsplaysoccer.netlify.app](https://letsplaysoccer.netlify.app/)
 
+**AI use:** built with help from Claude. See [AI-LOG.md](AI-LOG.md) for what I asked for, the decisions and what I checked.
+
 Let's Play Soccer has three pages. **Explore** covers the top five European leagues and the Champions League, this season or one of the three before it: each league's table, a matchday's games and the top scorers, then each club's results, next games and current squad. **Schedule** lists every game in those six competitions on any day, with live scores. **Team Builder** is a soccer team builder that uses real players: scout a club's squad with photos and ratings, add players to your own squad, pick a formation for each of two teams, then click a position on the field to choose from the players who can play it. Once both lineups are full, kick off a simulated match. The team with the higher average rating wins.
 
 ## Features
@@ -22,6 +24,7 @@ Let's Play Soccer has three pages. **Explore** covers the top five European leag
 - **Position picker:** clicking a slot lists only the available players for that position, best rating first
 - **Match simulator:** the higher average rating wins, and a bigger rating gap means a bigger winning margin
 - **Navigation:** a sticky top bar on desktop, and a tab bar fixed to the bottom of the screen on phones and tablets. Each page has its own link (`#explore`, `#schedule`, `#builder`), so the browser's back button works and links can be shared
+- **Saved between visits:** your squad and both lineups are kept in the browser (localStorage), so a reload doesn't lose them
 - **Light and dark mode:** follows your system setting, and the toggle in the header remembers your choice
 - **Responsive layout:** mobile-first, stacked on phones, with more columns on tablets and desktops. Tested at 320, 375, 768 and 1280px with no sideways scrolling
 - **Accessible:** SVG icons instead of emoji, visible keyboard focus, position badges with 4.5:1 text contrast, and focus moves to the new heading when you open a league or club
@@ -116,6 +119,7 @@ src/
   api/apiFootball.js    API-Football URLs, errors, ratings and squad shapes
   hooks/useFetch.js     custom hook: data, loading, error and retry for one url
   hooks/useClubSquad.js custom hook: a club's squad with OVRs (two requests combined)
+  hooks/useStoredState.js custom hook: useState saved to localStorage, with a validity check
   components/
     Icon.jsx            the SVG icon set (compass, calendar, shirt, sun, moon…)
     PageHero.jsx        the coloured band at the top of each page

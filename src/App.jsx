@@ -11,6 +11,8 @@ import TeamPanel from './components/TeamPanel'
 import { getLineupStats, simulateMatch } from './utils/teamStats'
 import { COMPETITIONS } from './api/footballData'
 import { pageFromHash } from './data/pages'
+import { FORMATIONS } from './data/formations'
+import { useStoredState } from './hooks/useStoredState'
 import './App.css'
 
 const INITIAL_EXPLORE = { code: COMPETITIONS[0].code, season: null, club: null }
@@ -20,6 +22,13 @@ const INITIAL_SCHEDULE = { date: null, competition: 'ALL' }
 const INITIAL_TEAMS = {
   team1: { label: 'Team 1', formationKey: '4-3-3', assignments: {} },
   team2: { label: 'Team 2', formationKey: '4-4-2', assignments: {} },
+}
+
+// A saved lineup is only used if both teams are there with a formation this version knows.
+function isValidTeams(saved) {
+  return ['team1', 'team2'].every(
+    (teamId) => FORMATIONS[saved[teamId]?.formationKey] && typeof saved[teamId].assignments === 'object',
+  )
 }
 
 function App() {
@@ -40,8 +49,9 @@ function App() {
   const [schedule, setSchedule] = useState(INITIAL_SCHEDULE)
   // One switch for every page, so the error state is on or off everywhere.
   const [simulateError, setSimulateError] = useState(false)
-  const [squad, setSquad] = useState([])
-  const [teams, setTeams] = useState(INITIAL_TEAMS)
+  // The squad and both lineups are saved, so a reload doesn't throw away the user's work.
+  const [squad, setSquad] = useStoredState('lets-play-soccer:squad', [], Array.isArray)
+  const [teams, setTeams] = useStoredState('lets-play-soccer:teams', INITIAL_TEAMS, isValidTeams)
   const [viewMode, setViewMode] = useState('team1')
   const [matchResult, setMatchResult] = useState(null)
 
@@ -106,6 +116,7 @@ function App() {
         teamId={teamId}
         team={teams[teamId]}
         squad={squad}
+        stats={stats[teamId]}
         otherTeamAssignments={teams[opponentId].assignments}
         opponent={{ label: teams[opponentId].label, isComplete: stats[opponentId].isComplete }}
         matchResult={

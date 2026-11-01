@@ -1,6 +1,6 @@
 import PlayerAvatar from './PlayerAvatar'
 
-function PitchSlot({ slot, assignedPlayer, isActive, onSelect }) {
+function PitchSlot({ slot, assignedPlayer, isActive, buttonRef, onSelect }) {
   const chipClass = assignedPlayer
     ? `pitch-slot__chip position-badge--${assignedPlayer.position}`
     : 'pitch-slot__chip pitch-slot__chip--empty'
@@ -8,6 +8,7 @@ function PitchSlot({ slot, assignedPlayer, isActive, onSelect }) {
   return (
     <div className="pitch-slot" style={{ left: `${slot.x}%`, top: `${slot.y}%` }}>
       <button
+        ref={buttonRef}
         type="button"
         className={`${chipClass}${isActive ? ' pitch-slot__chip--active' : ''}`}
         aria-label={

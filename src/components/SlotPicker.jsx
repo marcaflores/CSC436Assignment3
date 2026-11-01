@@ -1,4 +1,5 @@
 import PlayerAvatar from './PlayerAvatar'
+import Icon from './Icon'
 
 // Overlay listing the players who can fill the selected pitch slot.
 function SlotPicker({ slot, assignedPlayer, candidates, onPick, onClear, onClose }) {
@@ -20,7 +21,7 @@ function SlotPicker({ slot, assignedPlayer, candidates, onPick, onClear, onClose
           </h4>
           {/* autoFocus moves keyboard focus into the picker so Escape and Tab work right away */}
           <button type="button" className="slot-picker__close" aria-label="Close" onClick={onClose} autoFocus>
-            ×
+            <Icon name="close" size={18} />
           </button>
         </div>
 

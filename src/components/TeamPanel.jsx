@@ -6,6 +6,7 @@ function TeamPanel({
   teamId,
   team,
   squad,
+  stats,
   otherTeamAssignments,
   opponent,
   matchResult,
@@ -31,9 +32,8 @@ function TeamPanel({
       />
 
       <TeamSummary
-        squad={squad}
-        formationKey={team.formationKey}
-        assignments={team.assignments}
+        squadSize={squad.length}
+        stats={stats}
         teamLabel={team.label}
         opponent={opponent}
         matchResult={matchResult}

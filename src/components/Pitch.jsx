@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import PitchSlot from './PitchSlot'
 import SlotPicker from './SlotPicker'
 import { FORMATIONS } from '../data/formations'
 
 function Pitch({ formationKey, squad, assignments, otherTeamAssignments, onAssign }) {
   const [activeSlotId, setActiveSlotId] = useState(null)
+  // Each slot's button by slot id, so focus can go back to the slot when the picker closes.
+  const slotButtons = useRef(new Map())
 
   const formation = FORMATIONS[formationKey]
   const assignedIds = new Set(Object.values(assignments))
@@ -24,9 +26,16 @@ function Pitch({ formationKey, squad, assignments, otherTeamAssignments, onAssig
         .sort((a, b) => b.rating - a.rating)
     : []
 
+  // Closing the picker sends keyboard focus back to the slot that opened it, instead of
+  // dropping it to the top of the page.
+  function closePicker() {
+    slotButtons.current.get(activeSlotId)?.focus()
+    setActiveSlotId(null)
+  }
+
   function assignAndClose(playerId) {
     onAssign(activeSlot.id, playerId)
-    setActiveSlotId(null)
+    closePicker()
   }
 
   return (
@@ -42,6 +51,10 @@ function Pitch({ formationKey, squad, assignments, otherTeamAssignments, onAssig
             slot={slot}
             assignedPlayer={assignedPlayer}
             isActive={slot.id === activeSlotId}
+            buttonRef={(button) => {
+              if (button) slotButtons.current.set(slot.id, button)
+              else slotButtons.current.delete(slot.id)
+            }}
             onSelect={setActiveSlotId}
           />
         )
@@ -54,7 +67,7 @@ function Pitch({ formationKey, squad, assignments, otherTeamAssignments, onAssig
           candidates={candidates}
           onPick={assignAndClose}
           onClear={() => assignAndClose('')}
-          onClose={() => setActiveSlotId(null)}
+          onClose={closePicker}
         />
       )}
     </div>
