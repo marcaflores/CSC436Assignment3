@@ -14,7 +14,7 @@ KickoffFC has five pages. **Explore** covers the top five European leagues and t
 - **Past seasons (Explore):** pick 2023–24, 2024–25 or 2025–26 from the season menu for that season's final table, top scorers (with assists), last matchday and winner when the API lists one. For a past Champions League season it shows the final instead. The season stays picked when you switch leagues
 - **Club pages (Explore):** click a club in the table for its coach, stadium, founding year and colours, its place in the table, its last 5 results and next 3 games in every competition, and its current squad grouped by position with age and nationality. In a past season, the results are that season's last 5 games
 - **Schedule:** Yesterday, Today and Tomorrow buttons, previous and next day arrows, and a date picker. Games are grouped by competition, in your time zone, and a menu narrows them to one competition (with how many games each has that day)
-- **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups and formations, match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
+- **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups drawn on a pitch in their formations (with goals, cards, and the minute each substitute came on ▲ or went off ▼), match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
 - **News:** the latest ESPN stories for each league and the Champions League, with photos, bylines and how long ago each was published. Filter headlines by any word, such as a club (accents optional). Each card opens the full story on ESPN
 - **Accounts:** sign in or create an account with just a username and a password (no email). The header shows who's signed in, and you stay signed in after a reload
 - **Team Builder (saved teams):** signed-in users create named teams, add players they like from any club's squad (with photos and ratings), remove them, rename or delete a team, and see its size and average rating. Teams are saved in Supabase, so they follow you to any device. **Play in Team Battle** adds a team's players to the battle squad
@@ -174,7 +174,9 @@ src/
     NewsPage.jsx        ESPN stories per competition, with a headline filter
     MatchDetails.jsx    match dialog: score, venue, and the Timeline / Lineups / Stats / Head-to-head tabs
     MatchTimeline.jsx   goals, cards and substitutions by minute
-    MatchLineups.jsx    both starting elevens with formation, then the bench
+    MatchLineups.jsx    both lineups as lists, with ▲/▼ substitution minutes
+    LineupPitch.jsx     both starting elevens drawn on a pitch in their formations
+    playerEvents.js     a player's substitution minute, goals and cards from ESPN
     MatchStats.jsx      side-by-side match stats with share bars
     HeadToHead.jsx      past meetings, win tally and recent form
     MatchList.jsx       games as home · score or kick-off · away

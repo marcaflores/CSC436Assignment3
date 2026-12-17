@@ -2447,8 +2447,7 @@
   min-width: 0;
 }
 
-.lineups__position,
-.lineups__on {
+.lineups__position {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-muted);
@@ -3013,4 +3012,169 @@
 
 .btn--danger:hover {
   background: #991b1b;
+}
+
+/* ------------------------------------------------------------------------------------------
+   Lineup pitch: both elevens in their formations
+   ------------------------------------------------------------------------------------------ */
+.lineups-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lineup-pitch {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  aspect-ratio: 68 / 105;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 10%, transparent 10% 20%),
+    linear-gradient(180deg, #15803d, #166534);
+  overflow: hidden;
+}
+
+.lineup-pitch__markings > span {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+}
+
+.lineup-pitch__markings > .lineup-pitch__halfway {
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-width: 2px 0 0;
+}
+
+.lineup-pitch__circle {
+  top: 50%;
+  left: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.lineup-pitch__box {
+  left: 22%;
+  right: 22%;
+  height: 14%;
+}
+
+.lineup-pitch__box--top {
+  top: -2px;
+}
+
+.lineup-pitch__box--bottom {
+  bottom: -2px;
+}
+
+.lineup-pitch__player {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.lineup-pitch__shirt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 8vw, 34px);
+  aspect-ratio: 1;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  font-size: clamp(0.7rem, 2.4vw, 0.85rem);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.lineup-pitch__name {
+  max-width: 100%;
+  margin-top: 0.15rem;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: rgba(3, 20, 11, 0.6);
+  color: #fff;
+  font-size: clamp(0.6rem, 2.2vw, 0.75rem);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lineup-pitch__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-top: 1px;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.lineup-pitch__badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b1f14;
+  font-size: 0.55rem;
+  font-weight: 700;
+}
+
+.lineup-pitch__card {
+  position: absolute;
+  top: -5px;
+  left: -6px;
+  width: 8px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.lineup-pitch__card--yellow {
+  background: #facc15;
+}
+
+.lineup-pitch__card--red {
+  background: #dc2626;
+}
+
+/* Sub markers in the lists: green ▲ for on, red ▼ for off */
+.lineups__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lineups__sub--on {
+  color: #15803d;
+}
+
+.lineups__sub--off {
+  color: #b91c1c;
+}
+
+:root[data-theme='dark'] .lineups__sub--on {
+  color: #4ade80;
+}
+
+:root[data-theme='dark'] .lineups__sub--off {
+  color: #fca5a5;
 }
