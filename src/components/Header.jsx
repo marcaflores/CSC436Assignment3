@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { PAGES } from '../data/pages'
+import { NAV_PAGES } from '../data/pages'
+import { useAuth } from '../hooks/useAuth'
 import Icon from './Icon'
 
-// Sticky top bar: brand, page links and the squad/theme controls. On phones the page links
+// Sticky top bar: brand, page links, and the account, squad and theme controls. On phones the page links
 // move to a tab bar fixed to the bottom of the screen, where thumbs can reach them.
 function Header({ squadSize, page }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light')
   const isDark = theme === 'dark'
+  const { user, username } = useAuth()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -30,7 +32,7 @@ function Header({ squadSize, page }) {
         {/* Real links to #hashes: the back button and shared links both work. */}
         <nav className="app-nav" aria-label="Main">
           <ul className="app-nav__list">
-            {PAGES.map((entry) => (
+            {NAV_PAGES.map((entry) => (
               <li key={entry.id}>
                 <a
                   className="app-nav__link"
@@ -47,7 +49,16 @@ function Header({ squadSize, page }) {
 
         <div className="app-header__actions">
           <a
-            className="squad-chip"
+            className="squad-chip account-chip"
+            href="#account"
+            aria-current={page === 'account' ? 'page' : undefined}
+            aria-label={user ? `Account: signed in as ${username}` : 'Sign in'}
+          >
+            <Icon name="user" size={18} />
+            <span className="account-chip__label">{user ? username : 'Sign in'}</span>
+          </a>
+          <a
+            className="squad-chip squad-chip--count"
             href="#builder"
             aria-label={`Your squad: ${squadSize} ${squadSize === 1 ? 'player' : 'players'}`}
           >

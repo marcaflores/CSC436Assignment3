@@ -16,6 +16,7 @@ KickoffFC has three pages. **Explore** covers the top five European leagues and 
 - **Schedule:** Yesterday, Today and Tomorrow buttons, previous and next day arrows, and a date picker. Games are grouped by competition, in your time zone, and a menu narrows them to one competition (with how many games each has that day)
 - **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups and formations, match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
 - **News:** the latest ESPN stories for each league and the Champions League, with photos, bylines and how long ago each was published. Filter headlines by any word, such as a club (accents optional). Each card opens the full story on ESPN
+- **Accounts:** sign in or create an account with just a username and a password (no email). The header shows who's signed in, and you stay signed in after a reload
 - **Real squads in the builder:** browse the same five leagues and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
 - **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position in the builder. Both work on the squad already loaded, so typing never sends a request
@@ -78,6 +79,14 @@ ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't docum
 - **One date only.** The scoreboard rejects date ranges, and European kick-offs fall on the same calendar day in UTC and in ESPN's US Eastern dates.
 - **Unofficial.** If ESPN changes it, only the match-details tabs show their error card; head-to-head still comes from football-data.org. Responses are cached for 5 minutes and paced at 30 a minute.
 
+### Supabase (accounts)
+
+[Supabase](https://supabase.com/) handles sign-in, through its JavaScript client and the project's **publishable** key. That key is meant to be public: on its own it can only do what the database's row-level security rules allow. The secret key is never used by the app.
+
+- **Username only.** Supabase accounts need an email, so the app turns a username into `username@kickoff.app` behind the scenes and only ever shows the username. Email confirmation is turned off in the Supabase project, because those addresses can't receive mail.
+- **Usernames** are 3 to 20 lowercase letters, numbers or `_`, and passwords are at least 6 characters. The form checks both before sending anything, and Supabase's errors are reworded for usernames ("That username is taken", "Wrong username or password").
+- **Loaded separately.** The Supabase library is about 200 kB, so it's downloaded after the first page appears rather than slowing every page down. If that download fails, the account page shows an error with **Try again**.
+
 ### API-Football (Team Builder)
 
 [API-Football](https://www.api-football.com/documentation-v3) v3, free plan, authenticated with an API key in the `x-apisports-key` header.
@@ -106,6 +115,8 @@ Create a `.env` file in the project root (it's listed in `.gitignore`, so it's n
 VITE_API_FOOTBALL_KEY=your-api-football-key
 VITE_API_FOOTBALL_URL=https://v3.football.api-sports.io
 FOOTBALL_DATA_KEY=your-football-data-key
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
 `FOOTBALL_DATA_KEY` has no `VITE_` prefix on purpose: only the dev server and the Netlify Function read it, so it stays out of the browser bundle.
@@ -122,7 +133,7 @@ npm run lint      # run oxlint
 
 ## Deployment
 
-Deployed on Netlify. The build settings are in [`netlify.toml`](netlify.toml): build command `npm run build`, publish directory `dist`. Netlify picks up the function in `netlify/functions/` on its own. The three variables from `.env` are set under Netlify's environment variables, because `.env` isn't in the repo.
+Deployed on Netlify. The build settings are in [`netlify.toml`](netlify.toml): build command `npm run build`, publish directory `dist`. Netlify picks up the function in `netlify/functions/` on its own. The five variables from `.env` are set under Netlify's environment variables, because `.env` isn't in the repo. Without the two `VITE_SUPABASE_` ones, the site still works but the account page says accounts aren't set up.
 
 ## Project structure
 
@@ -138,6 +149,9 @@ src/
   hooks/useFetch.js     custom hook: data, loading, error and retry for one url
   hooks/useClubSquad.js custom hook: a club's squad with OVRs (two requests combined)
   hooks/useStoredState.js custom hook: useState saved to localStorage, with a validity check
+  hooks/useAuth.js      the signed-in user and sign in, sign up and sign out, from AuthProvider
+  api/accounts.js       username rules and messages; the username-to-email mapping
+  api/supabase.js       the Supabase client (loaded on demand)
   components/
     Icon.jsx            the SVG icon set (compass, calendar, shirt, sun, moon…)
     PageHero.jsx        the coloured band at the top of each page
@@ -158,6 +172,8 @@ src/
     MatchList.jsx       games as home · score or kick-off · away
     ErrorToggle.jsx     the Simulate API failure checkbox
     ErrorBoundary.jsx   safety net around each page: an error card instead of a blank screen
+    AuthProvider.jsx    loads Supabase after first paint and keeps the session in step
+    AccountPage.jsx     sign in, create an account, or sign out
     ScoutPlayers.jsx    league picker, club or squad view, simulate-failure toggle
     ClubPicker.jsx      grid of clubs in the chosen league
     ClubPlayers.jsx     a club's squad with search and position filter

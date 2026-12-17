@@ -3,6 +3,7 @@ import Header from './components/Header'
 import ExplorePage from './components/ExplorePage'
 import SchedulePage from './components/SchedulePage'
 import NewsPage from './components/NewsPage'
+import AccountPage from './components/AccountPage'
 import PageHero from './components/PageHero'
 import ErrorBoundary from './components/ErrorBoundary'
 import ScoutPlayers from './components/ScoutPlayers'
@@ -164,6 +165,8 @@ function App() {
             onSimulateErrorChange={setSimulateError}
           />
         )}
+
+        {page === 'account' && <AccountPage />}
 
         {page === 'builder' && (
           <main className="page page--wide">

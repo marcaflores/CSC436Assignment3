@@ -25,7 +25,17 @@ export const PAGES = [
     icon: 'shirt',
     lead: 'Scout real players, set two lineups and kick off a simulated match.',
   },
+  // Reached from the account button in the header rather than the nav.
+  {
+    id: 'account',
+    label: 'Account',
+    icon: 'user',
+    lead: 'Sign in with a username and password to save your own teams.',
+    inNav: false,
+  },
 ]
+
+export const NAV_PAGES = PAGES.filter((page) => page.inNav !== false)
 
 export function pageFromHash() {
   const id = window.location.hash.slice(1)
