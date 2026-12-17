@@ -6,7 +6,7 @@ Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev)
 
 **AI use:** built with help from Claude. See [AI-LOG.md](AI-LOG.md) for what I asked for, the decisions and what I checked.
 
-KickoffFC has three pages. **Explore** covers the top five European leagues and the Champions League, this season or one of the three before it: each league's table, a matchday's games and the top scorers, then each club's results, next games and current squad. **Schedule** lists every game in those six competitions on any day, with live scores. **Team Builder** is a soccer team builder that uses real players: scout a club's squad with photos and ratings, add players to your own squad, pick a formation for each of two teams, then click a position on the field to choose from the players who can play it. Once both lineups are full, kick off a simulated match. The team with the higher average rating wins.
+KickoffFC has five pages. **Explore** covers the top five European leagues and the Champions League, this season or one of the three before it: tables, matchdays, top scorers, and each club's results, next games and squad. **Schedule** lists every game in those six competitions on any day, with live scores, and every game opens its timeline, lineups, stats and head-to-head. **News** has the latest ESPN stories. **Team Builder** lets signed-in users save their own teams of the players they like. **Team Battle** sets two lineups from your squad on the field and kicks off a simulated match. The team with the higher average rating wins.
 
 ## Features
 
@@ -17,24 +17,25 @@ KickoffFC has three pages. **Explore** covers the top five European leagues and 
 - **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups and formations, match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
 - **News:** the latest ESPN stories for each league and the Champions League, with photos, bylines and how long ago each was published. Filter headlines by any word, such as a club (accents optional). Each card opens the full story on ESPN
 - **Accounts:** sign in or create an account with just a username and a password (no email). The header shows who's signed in, and you stay signed in after a reload
-- **Real squads in the builder:** browse the same five leagues and see each club's current squad with player photos and club crests
+- **Team Builder (saved teams):** signed-in users create named teams, add players they like from any club's squad (with photos and ratings), remove them, rename or delete a team, and see its size and average rating. Teams are saved in Supabase, so they follow you to any device. **Play in Team Battle** adds a team's players to the battle squad
+- **Real squads for both builders:** browse the same five leagues and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
-- **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position in the builder. Both work on the squad already loaded, so typing never sends a request
+- **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position when scouting. Both work on the squad already loaded, so typing never sends a request
 - **Loading, error and data states:** every request shows a loading skeleton, then either the data or an error message with a **Try again** button. A response that isn't JSON, or is missing what a panel reads, shows that panel's error too instead of blanking the page, and an error boundary around each page catches anything else
 - **Custom players:** create your own players with a name, position and rating
-- **Two teams:** view Team 1, Team 2 or both side by side. A player can only be in one lineup at a time
+- **Team Battle, two teams:** view Team 1, Team 2 or both side by side. A player can only be in one lineup at a time
 - **Formations:** 4-3-3, 4-4-2 and 3-5-2, each laid out on the field
 - **Position picker:** clicking a slot lists only the available players for that position, best rating first
 - **Match simulator:** the higher average rating wins, and a bigger rating gap means a bigger winning margin
-- **Navigation:** a sticky top bar on desktop, and a tab bar fixed to the bottom of the screen on phones and tablets. Each page has its own link (`#explore`, `#schedule`, `#builder`), so the browser's back button works and links can be shared
-- **Saved between visits:** your squad and both lineups are kept in the browser (localStorage), so a reload doesn't lose them
+- **Navigation:** a sticky top bar on desktop, and a tab bar fixed to the bottom of the screen on phones and tablets. Each page has its own link (`#explore`, `#schedule`, `#news`, `#builder`, `#battle`, `#account`), so the browser's back button works and links can be shared
+- **Saved between visits:** the Team Battle squad and both lineups are kept in the browser (localStorage), so a reload doesn't lose them
 - **Light and dark mode:** follows your system setting, and the toggle in the header remembers your choice
 - **Responsive layout:** mobile-first, stacked on phones, with more columns on tablets and desktops. Tested at 320, 375, 768 and 1280px with no sideways scrolling
 - **Accessible:** SVG icons instead of emoji, visible keyboard focus, position badges with 4.5:1 text contrast, and focus moves to the new heading when you open a league or club
 
 ## Triggering the error state
 
-Check **Simulate API failure** at the bottom of the Explore, Schedule or News page, or at the bottom of the Scout Players panel in the Team Builder. It's one setting, shared by every page. Requests then go to a URL that can't resolve, and every panel that loads data shows its error message with a **Try again** button. Uncheck it to load the data again. Going offline and opening something you haven't opened yet shows the same error with an offline message.
+Check **Simulate API failure** at the bottom of the Explore, Schedule or News page, or at the bottom of the Scout Players panel in Team Builder or Team Battle. It's one setting, shared by every page. Requests then go to a URL that can't resolve, and every panel that loads data shows its error message with a **Try again** button. Uncheck it to load the data again. Going offline and opening something you haven't opened yet shows the same error with an offline message.
 
 ## The APIs
 
@@ -79,12 +80,14 @@ ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't docum
 - **One date only.** The scoreboard rejects date ranges, and European kick-offs fall on the same calendar day in UTC and in ESPN's US Eastern dates.
 - **Unofficial.** If ESPN changes it, only the match-details tabs show their error card; head-to-head still comes from football-data.org. Responses are cached for 5 minutes and paced at 30 a minute.
 
-### Supabase (accounts)
+### Supabase (accounts and saved teams)
 
 [Supabase](https://supabase.com/) handles sign-in, through its JavaScript client and the project's **publishable** key. That key is meant to be public: on its own it can only do what the database's row-level security rules allow. The secret key is never used by the app.
 
 - **Username only.** Supabase accounts need an email, so the app turns a username into `username@kickoff.app` behind the scenes and only ever shows the username. Email confirmation is turned off in the Supabase project, because those addresses can't receive mail.
 - **Usernames** are 3 to 20 lowercase letters, numbers or `_`, and passwords are at least 6 characters. The form checks both before sending anything, and Supabase's errors are reworded for usernames ("That username is taken", "Wrong username or password").
+- **Saved teams** live in one table, `teams` (an id, the owner's user id, a name, the players as JSON, and timestamps), created by [`supabase/schema.sql`](supabase/schema.sql). **Row-level security** is what keeps them private: the rules only let a signed-in user read, create, change or delete rows whose owner is them, and signed-out visitors can't read the table at all. The owner is filled in by the database from the session, so the browser never chooses it. A team holds at most 30 players and a name of 1 to 40 characters, checked by the database too.
+- **Changes show at once.** Adding or removing a player, renaming and deleting update the page straight away and are saved in the background. If a save fails, the team goes back to what's in the database and the page says what went wrong.
 - **Loaded separately.** The Supabase library is about 200 kB, so it's downloaded after the first page appears rather than slowing every page down. If that download fails, the account page shows an error with **Try again**.
 
 ### API-Football (Team Builder)
@@ -121,6 +124,8 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 `FOOTBALL_DATA_KEY` has no `VITE_` prefix on purpose: only the dev server and the Netlify Function read it, so it stays out of the browser bundle.
 
+Create the saved-teams table once: in the Supabase dashboard, open **SQL Editor → New query**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. In **Authentication → Sign In / Providers → Email**, turn off **Confirm email**.
+
 Then:
 
 ```bash
@@ -138,6 +143,8 @@ Deployed on Netlify. The build settings are in [`netlify.toml`](netlify.toml): b
 ## Project structure
 
 ```
+supabase/
+  schema.sql            the teams table and its row-level security rules
 netlify/functions/
   football-data.mjs     proxy that adds the football-data.org key on the server
 src/
@@ -149,6 +156,7 @@ src/
   hooks/useFetch.js     custom hook: data, loading, error and retry for one url
   hooks/useClubSquad.js custom hook: a club's squad with OVRs (two requests combined)
   hooks/useStoredState.js custom hook: useState saved to localStorage, with a validity check
+  hooks/useSavedTeams.js custom hook: the signed-in user's saved teams, with create, rename, players and delete
   hooks/useAuth.js      the signed-in user and sign in, sign up and sign out, from AuthProvider
   api/accounts.js       username rules and messages; the username-to-email mapping
   api/supabase.js       the Supabase client (loaded on demand)
@@ -174,6 +182,7 @@ src/
     ErrorBoundary.jsx   safety net around each page: an error card instead of a blank screen
     AuthProvider.jsx    loads Supabase after first paint and keeps the session in step
     AccountPage.jsx     sign in, create an account, or sign out
+    TeamsPage.jsx       Team Builder: your saved teams, their players, and the scout panel
     ScoutPlayers.jsx    league picker, club or squad view, simulate-failure toggle
     ClubPicker.jsx      grid of clubs in the chosen league
     ClubPlayers.jsx     a club's squad with search and position filter

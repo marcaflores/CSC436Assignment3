@@ -160,7 +160,9 @@
   transform: translateX(-50%);
 }
 
-/* 900px and up: the nav moves into the top bar as pills (below that it would squeeze the title) */
+/* 900px and up: the nav moves into the top bar. Five pages only fit with labels from 1200px,
+   so between 900 and 1199 the links are icons (the label stays for screen readers and as a
+   tooltip) */
 @media (min-width: 900px) {
   .app-nav {
     position: static;
@@ -179,7 +181,9 @@
     flex-direction: row;
     gap: 0.5rem;
     height: 44px;
-    padding: 0 1rem;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
     border-radius: 999px;
     color: rgba(255, 255, 255, 0.85);
     font-size: 0.95rem;
@@ -195,8 +199,32 @@
     background: #fff;
   }
 
+  .app-nav__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   .app-nav__link[aria-current='page']::before {
     display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .app-nav__link {
+    width: auto;
+    padding: 0 1rem;
+  }
+
+  .app-nav__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
   }
 }
 
@@ -2824,4 +2852,165 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0;
+}
+
+/* ------------------------------------------------------------------------------------------
+   Team Builder (saved teams)
+   ------------------------------------------------------------------------------------------ */
+.teams-signin {
+  align-self: center;
+  align-items: center;
+  text-align: center;
+}
+
+.teams-signin > .icon {
+  color: var(--color-link);
+}
+
+.teams-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .teams-layout {
+    grid-template-columns: minmax(260px, 320px) 1fr;
+  }
+}
+
+.teams-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.teams-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.teams-list__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.teams-list__item:hover {
+  border-color: var(--color-primary);
+}
+
+.teams-list__item[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  box-shadow: inset 4px 0 0 var(--color-primary);
+}
+
+.teams-list__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.teams-list__meta {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.teams-new,
+.teams-rename {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: var(--space-2);
+}
+
+.teams-new {
+  border-top: 1px dashed var(--color-border);
+}
+
+.teams-rename {
+  padding-top: 0;
+}
+
+.teams-new__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.teams-new__button,
+.teams-editor__actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
+.teams-rename__input {
+  font-weight: 700;
+}
+
+.teams-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.teams-editor__header .stat-strip {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.teams-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.teams-editor__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .teams-editor__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.teams-placeholder {
+  align-self: center;
+}
+
+.btn--danger {
+  background: #b91c1c;
+  color: #fff;
+}
+
+.btn--danger:hover {
+  background: #991b1b;
 }

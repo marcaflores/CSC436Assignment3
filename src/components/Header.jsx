@@ -38,9 +38,10 @@ function Header({ squadSize, page }) {
                   className="app-nav__link"
                   href={`#${entry.id}`}
                   aria-current={entry.id === page ? 'page' : undefined}
+                  title={entry.label}
                 >
                   <Icon name={entry.icon} />
-                  <span>{entry.label}</span>
+                  <span className="app-nav__label">{entry.label}</span>
                 </a>
               </li>
             ))}
@@ -59,8 +60,8 @@ function Header({ squadSize, page }) {
           </a>
           <a
             className="squad-chip squad-chip--count"
-            href="#builder"
-            aria-label={`Your squad: ${squadSize} ${squadSize === 1 ? 'player' : 'players'}`}
+            href="#battle"
+            aria-label={`Team Battle squad: ${squadSize} ${squadSize === 1 ? 'player' : 'players'}`}
           >
             <Icon name="users" size={18} />
             <span className="squad-chip__count">{squadSize}</span>

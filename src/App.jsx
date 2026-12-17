@@ -4,6 +4,7 @@ import ExplorePage from './components/ExplorePage'
 import SchedulePage from './components/SchedulePage'
 import NewsPage from './components/NewsPage'
 import AccountPage from './components/AccountPage'
+import TeamsPage from './components/TeamsPage'
 import PageHero from './components/PageHero'
 import ErrorBoundary from './components/ErrorBoundary'
 import ScoutPlayers from './components/ScoutPlayers'
@@ -61,6 +62,16 @@ function App() {
 
   function handleAddPlayer(player) {
     setSquad((prev) => [...prev, player])
+  }
+
+  // "Play in Team Battle" on a saved team: add its players to the battle squad (skipping any
+  // already there) and go to Team Battle.
+  function handleSendToBattle(players) {
+    setSquad((prev) => [
+      ...prev,
+      ...players.filter((player) => !prev.some((existing) => existing.id === player.id)),
+    ])
+    window.location.hash = 'battle'
   }
 
   function handleRemovePlayer(playerId) {
@@ -169,8 +180,16 @@ function App() {
         {page === 'account' && <AccountPage />}
 
         {page === 'builder' && (
+          <TeamsPage
+            simulateError={simulateError}
+            onSimulateErrorChange={setSimulateError}
+            onSendToBattle={handleSendToBattle}
+          />
+        )}
+
+        {page === 'battle' && (
           <main className="page page--wide">
-            <PageHero pageId="builder" />
+            <PageHero pageId="battle" />
             <div className="app-layout">
               <section className="app-layout__sidebar">
                 <ScoutPlayers

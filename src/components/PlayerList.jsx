@@ -2,7 +2,7 @@ import { useState } from 'react'
 import PlayerCard from './PlayerCard'
 import { POSITIONS } from '../data/formations'
 
-function PlayerList({ players, onRemovePlayer }) {
+function PlayerList({ players, onRemovePlayer, title = 'Squad', emptyText }) {
   const [positionFilter, setPositionFilter] = useState('ALL')
 
   const visiblePlayers =
@@ -13,7 +13,9 @@ function PlayerList({ players, onRemovePlayer }) {
   return (
     <div className="player-list">
       <div className="player-list__header">
-        <h2 className="panel-title">Squad ({players.length})</h2>
+        <h2 className="panel-title">
+          {title} ({players.length})
+        </h2>
         <select
           className="filter-select"
           value={positionFilter}
@@ -30,7 +32,9 @@ function PlayerList({ players, onRemovePlayer }) {
       </div>
 
       {players.length === 0 ? (
-        <p className="empty-state">No players yet — add your first player to start building the squad.</p>
+        <p className="empty-state">
+          {emptyText ?? 'No players yet — add your first player to start building the squad.'}
+        </p>
       ) : visiblePlayers.length === 0 ? (
         <p className="empty-state">No {positionFilter} players in the squad yet.</p>
       ) : (

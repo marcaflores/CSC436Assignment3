@@ -23,7 +23,13 @@ export const PAGES = [
     id: 'builder',
     label: 'Team Builder',
     icon: 'shirt',
-    lead: 'Scout real players, set two lineups and kick off a simulated match.',
+    lead: 'Save your own teams of the players you like, then send one into Team Battle.',
+  },
+  {
+    id: 'battle',
+    label: 'Team Battle',
+    icon: 'swords',
+    lead: 'Set two lineups from your squad and kick off a simulated match.',
   },
   // Reached from the account button in the header rather than the nav.
   {
