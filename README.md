@@ -17,7 +17,7 @@ Let's Play Soccer has three pages. **Explore** covers the top five European leag
 - **Real squads in the builder:** browse the same five leagues and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
 - **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position in the builder. Both work on the squad already loaded, so typing never sends a request
-- **Loading, error and data states:** every request shows a loading skeleton, then either the data or an error message with a **Try again** button
+- **Loading, error and data states:** every request shows a loading skeleton, then either the data or an error message with a **Try again** button. A response that isn't JSON, or is missing what a panel reads, shows that panel's error too instead of blanking the page, and an error boundary around each page catches anything else
 - **Custom players:** create your own players with a name, position and rating
 - **Two teams:** view Team 1, Team 2 or both side by side. A player can only be in one lineup at a time
 - **Formations:** 4-3-3, 4-4-2 and 3-5-2, each laid out on the field
@@ -77,7 +77,7 @@ The competition endpoints take `?season=YYYY` for a past season, and leave it of
 - **Stats pages 1 to 3 only.** Players listed after page 3 of a club's stats get an estimated rating.
 - **The key is public.** API-Football allows browser requests, so this key ships in the frontend bundle and anyone can see it. That's acceptable for a free-tier key on a class project.
 
-Both APIs share one fetch helper ([`src/api/createFetcher.js`](src/api/createFetcher.js)): a localStorage cache, pacing under the per-minute limit, and sharing of identical requests already in flight. That last part stops React's development double-render from spending two requests.
+Both APIs share one fetch helper ([`src/api/createFetcher.js`](src/api/createFetcher.js)): a localStorage cache, pacing under the per-minute limit, sharing of identical requests already in flight, and a shape check. Each endpoint has its own fetcher that lists the fields its panel reads (`fetchStandings` needs a `standings` list, for example). A "200 OK" that isn't JSON or doesn't match becomes a readable error and is never cached. Sharing in-flight requests stops React's development double-render from spending two requests.
 
 ## Run it locally
 
@@ -133,6 +133,7 @@ src/
     SchedulePage.jsx    one day's games in every competition, with day picker and filter
     MatchList.jsx       games as home · score or kick-off · away
     ErrorToggle.jsx     the Simulate API failure checkbox
+    ErrorBoundary.jsx   safety net around each page: an error card instead of a blank screen
     ScoutPlayers.jsx    league picker, club or squad view, simulate-failure toggle
     ClubPicker.jsx      grid of clubs in the chosen league
     ClubPlayers.jsx     a club's squad with search and position filter
