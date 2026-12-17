@@ -184,7 +184,7 @@ src/
     AuthProvider.jsx    loads Supabase after first paint and keeps the session in step
     AccountPage.jsx     sign in, create an account, or sign out
     TeamsPage.jsx       Team Builder: your saved teams, their players, and the scout panel
-    ScoutPlayers.jsx    league picker, club or squad view, simulate-failure toggle
+    ScoutPlayers.jsx    league picker, then the club grid or a club's squad
     ClubPicker.jsx      grid of clubs in the chosen league
     ClubPlayers.jsx     a club's squad with search and position filter
     ScoutCard.jsx       one scouted player with an Add button
