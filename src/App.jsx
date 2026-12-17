@@ -3,6 +3,7 @@ import Header from './components/Header'
 import ExplorePage from './components/ExplorePage'
 import SchedulePage from './components/SchedulePage'
 import PageHero from './components/PageHero'
+import ErrorBoundary from './components/ErrorBoundary'
 import ScoutPlayers from './components/ScoutPlayers'
 import PlayerForm from './components/PlayerForm'
 import PlayerList from './components/PlayerList'
@@ -133,56 +134,59 @@ function App() {
     <div className="app">
       <Header squadSize={squad.length} page={page} />
 
-      {page === 'explore' && (
-        <ExplorePage
-          explore={explore}
-          onNavigate={setExplore}
-          simulateError={simulateError}
-          onSimulateErrorChange={setSimulateError}
-        />
-      )}
+      {/* key gives each page a fresh boundary, so switching pages clears a crash */}
+      <ErrorBoundary key={page}>
+        {page === 'explore' && (
+          <ExplorePage
+            explore={explore}
+            onNavigate={setExplore}
+            simulateError={simulateError}
+            onSimulateErrorChange={setSimulateError}
+          />
+        )}
 
-      {page === 'schedule' && (
-        <SchedulePage
-          schedule={schedule}
-          onScheduleChange={setSchedule}
-          simulateError={simulateError}
-          onSimulateErrorChange={setSimulateError}
-        />
-      )}
+        {page === 'schedule' && (
+          <SchedulePage
+            schedule={schedule}
+            onScheduleChange={setSchedule}
+            simulateError={simulateError}
+            onSimulateErrorChange={setSimulateError}
+          />
+        )}
 
-      {page === 'builder' && (
-        <main className="page page--wide">
-          <PageHero pageId="builder" />
-          <div className="app-layout">
-            <section className="app-layout__sidebar">
-              <ScoutPlayers
-                squad={squad}
-                onAddPlayer={handleAddPlayer}
-                simulateError={simulateError}
-                onSimulateErrorChange={setSimulateError}
-              />
-              <PlayerForm onAddPlayer={handleAddPlayer} />
-            </section>
+        {page === 'builder' && (
+          <main className="page page--wide">
+            <PageHero pageId="builder" />
+            <div className="app-layout">
+              <section className="app-layout__sidebar">
+                <ScoutPlayers
+                  squad={squad}
+                  onAddPlayer={handleAddPlayer}
+                  simulateError={simulateError}
+                  onSimulateErrorChange={setSimulateError}
+                />
+                <PlayerForm onAddPlayer={handleAddPlayer} />
+              </section>
 
-            <section className="app-layout__main">
-              <TeamSelector viewMode={viewMode} onChange={setViewMode} />
+              <section className="app-layout__main">
+                <TeamSelector viewMode={viewMode} onChange={setViewMode} />
 
-              {viewMode === 'both' ? (
-                <div className="teams-grid">
-                  {['team1', 'team2'].map(renderTeamPanel)}
-                </div>
-              ) : (
-                renderTeamPanel(viewMode)
-              )}
-            </section>
+                {viewMode === 'both' ? (
+                  <div className="teams-grid">
+                    {['team1', 'team2'].map(renderTeamPanel)}
+                  </div>
+                ) : (
+                  renderTeamPanel(viewMode)
+                )}
+              </section>
 
-            <section className="app-layout__squad">
-              <PlayerList players={squad} onRemovePlayer={handleRemovePlayer} />
-            </section>
-          </div>
-        </main>
-      )}
+              <section className="app-layout__squad">
+                <PlayerList players={squad} onRemovePlayer={handleRemovePlayer} />
+              </section>
+            </div>
+          </main>
+        )}
+      </ErrorBoundary>
     </div>
   )
 }
