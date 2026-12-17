@@ -1579,7 +1579,6 @@
 }
 
 .match {
-  padding: 0.5rem 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -1588,6 +1587,7 @@
 }
 
 .match__meta {
+  display: block;
   margin: 0 0 0.25rem;
   font-size: 0.75rem;
   color: var(--color-muted);
@@ -1957,13 +1957,22 @@
 }
 
 /* Matches: a scoreboard pill between the teams */
-.match {
+/* Each row is a button that opens the match details */
+.match__open {
+  display: block;
+  width: 100%;
   padding: 0.55rem 0.4rem;
+  border: none;
   border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
   transition: background-color var(--transition);
 }
 
-.match:hover {
+.match__open:hover {
   background: var(--color-surface);
 }
 
@@ -2155,4 +2164,393 @@
 /* A quiet scrollbar for the competition row on the dark hero */
 .page-hero .league-tabs {
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+/* ------------------------------------------------------------------------------------------
+   Match details dialog
+   ------------------------------------------------------------------------------------------ */
+.match-dialog {
+  width: min(720px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  color: var(--color-text);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+}
+
+.match-dialog::backdrop {
+  background: rgba(3, 20, 11, 0.65);
+}
+
+.match-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.match-dialog__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.match-dialog__competition {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.match-dialog__scoreline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 48px, transparent 48px 96px),
+    linear-gradient(135deg, var(--color-ink), var(--color-primary-dark));
+  color: #fff;
+}
+
+.match-dialog__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.match-dialog__team img {
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  object-fit: contain;
+}
+
+.match-dialog__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.match-dialog__goals {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-dialog__half {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #d1fae5;
+}
+
+.match-dialog__meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.match-dialog__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.match-dialog__tabs .chip[aria-selected='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.match-dialog__body {
+  min-height: 160px;
+}
+
+/* Timeline: home events on the left, away events on the right, minute in the middle on phones */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.timeline__event {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 85%;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.9rem;
+}
+
+.timeline__event--away {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+  text-align: right;
+}
+
+.timeline__minute {
+  min-width: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.timeline__icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--color-link);
+}
+
+.timeline__icon--goal {
+  color: var(--color-text);
+}
+
+.timeline__card {
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.timeline__card--yellow {
+  background: #facc15;
+}
+
+.timeline__card--red {
+  background: #dc2626;
+}
+
+.timeline__break {
+  align-self: center;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: var(--color-primary-light);
+  color: var(--color-link);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Lineups */
+.lineups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .lineups {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.lineups__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.05rem;
+}
+
+.lineups__formation {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.lineups__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lineups__player {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.lineups__number {
+  min-width: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.lineups__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.lineups__position,
+.lineups__on {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.lineups__list--bench .lineups__player {
+  color: var(--color-muted);
+}
+
+/* Stats: home number, a bar split by share, away number */
+.match-stats {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.match-stats__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.match-stats__values {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-stats__values span:last-child {
+  text-align: right;
+}
+
+.match-stats__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  overflow: hidden;
+}
+
+.match-stats__home {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+/* Head-to-head */
+.h2h {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.h2h__tally {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.h2h__list,
+.h2h__form {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.h2h__meeting {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+@media (min-width: 600px) {
+  .h2h__meeting {
+    grid-template-columns: 7.5rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+.h2h__date,
+.h2h__competition {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.h2h__form-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+}
+
+.h2h__form-name {
+  font-weight: 600;
+  min-width: 0;
+}
+
+.h2h__form-results {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* W/D/L chips carry their letter, so the result isn't shown by colour alone */
+.form-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.form-chip--W {
+  background: #15803d;
+}
+
+.form-chip--D {
+  background: #475569;
+}
+
+.form-chip--L {
+  background: #b91c1c;
 }

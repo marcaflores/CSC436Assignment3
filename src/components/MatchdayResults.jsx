@@ -19,7 +19,7 @@ function MatchdayResults({ competition, query, simulateError }) {
     // Covers both waiting for the query and waiting for the matches themselves.
     if (!data) return <LoadingRows label="Loading matches…" rows={5} />
     if (data.matches.length === 0) return <p className="empty-state">No games listed.</p>
-    return <MatchList matches={data.matches} />
+    return <MatchList matches={data.matches} simulateError={simulateError} />
   }
 
   return (

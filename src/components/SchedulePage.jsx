@@ -59,7 +59,7 @@ function SchedulePage({ schedule, onScheduleChange, simulateError, onSimulateErr
           {group.name}
           <span className="explore-panel__count">{group.matches.length}</span>
         </h3>
-        <MatchList matches={group.matches} showDate={false} />
+        <MatchList matches={group.matches} showDate={false} simulateError={simulateError} />
       </section>
     ))
   }

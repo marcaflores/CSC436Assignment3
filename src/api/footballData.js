@@ -51,6 +51,10 @@ export const fetchMatches = fetchFootballData.expecting('the games', (body) => A
 export const fetchScorers = fetchFootballData.expecting('the top scorers', (body) =>
   Array.isArray(body.scorers),
 )
+export const fetchHeadToHead = fetchFootballData.expecting(
+  'the head-to-head',
+  (body) => Array.isArray(body.matches) && typeof body.aggregates === 'object',
+)
 export const fetchTeam = fetchFootballData.expecting(
   'the club',
   (body) => typeof body.name === 'string' && (body.squad === undefined || Array.isArray(body.squad)),

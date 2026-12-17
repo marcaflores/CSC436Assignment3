@@ -50,6 +50,7 @@ const PATHS = {
       <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
     </>
   ),
+  swap: <path d="m8 3-4 4 4 4M4 7h16m-4 14 4-4-4-4m4 4H4" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
   close: <path d="M18 6 6 18M6 6l12 12" />,

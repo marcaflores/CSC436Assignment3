@@ -78,7 +78,11 @@ function ClubView({ club, simulateError, headingRef }) {
         {played.length === 0 ? (
           <p className="empty-state">No games played yet.</p>
         ) : (
-          <MatchList matches={played.slice(-RECENT_COUNT).reverse()} showCompetition />
+          <MatchList
+            matches={played.slice(-RECENT_COUNT).reverse()}
+            showCompetition
+            simulateError={simulateError}
+          />
         )}
         {!isPastSeason && (
           <>
@@ -86,7 +90,11 @@ function ClubView({ club, simulateError, headingRef }) {
             {upcoming.length === 0 ? (
               <p className="empty-state">No games scheduled.</p>
             ) : (
-              <MatchList matches={upcoming.slice(0, UPCOMING_COUNT)} showCompetition />
+              <MatchList
+                matches={upcoming.slice(0, UPCOMING_COUNT)}
+                showCompetition
+                simulateError={simulateError}
+              />
             )}
           </>
         )}

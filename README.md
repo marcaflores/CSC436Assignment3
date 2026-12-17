@@ -1,6 +1,6 @@
 # KickoffFC
 
-Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev) + React, using data from two APIs: [football-data.org](https://www.football-data.org/) and [API-Football](https://www.api-football.com/).
+Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev) + React, using data from three APIs: [football-data.org](https://www.football-data.org/), [API-Football](https://www.api-football.com/) and ESPN.
 
 **Live site:** [letsplaysoccer.netlify.app](https://letsplaysoccer.netlify.app/)
 
@@ -14,6 +14,7 @@ KickoffFC has three pages. **Explore** covers the top five European leagues and 
 - **Past seasons (Explore):** pick 2023–24, 2024–25 or 2025–26 from the season menu for that season's final table, top scorers (with assists), last matchday and winner when the API lists one. For a past Champions League season it shows the final instead. The season stays picked when you switch leagues
 - **Club pages (Explore):** click a club in the table for its coach, stadium, founding year and colours, its place in the table, its last 5 results and next 3 games in every competition, and its current squad grouped by position with age and nationality. In a past season, the results are that season's last 5 games
 - **Schedule:** Yesterday, Today and Tomorrow buttons, previous and next day arrows, and a date picker. Games are grouped by competition, in your time zone, and a menu narrows them to one competition (with how many games each has that day)
+- **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups and formations, match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
 - **Real squads in the builder:** browse the same five leagues and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
 - **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position in the builder. Both work on the squad already loaded, so typing never sends a request
@@ -48,6 +49,7 @@ Each API does what the other can't on its free plan. football-data.org has the c
 | `/competitions/CL/matches?season=…&stage=FINAL` | a past Champions League final |
 | `/competitions/{code}/scorers?limit=10` | a league's top scorers |
 | `/matches?dateFrom=…&dateTo=…&competitions=…` | the Schedule page: every game in the six competitions around one day |
+| `/matches/{id}/head2head?limit=10` | a match's past meetings, for the head-to-head tab |
 | `/teams/{id}` | a club's info and current squad |
 | `/teams/{id}/matches?season=…` | a club's games that season, in every competition |
 
@@ -60,6 +62,19 @@ The competition endpoints take `?season=YYYY` for a past season, and leave it of
 - **Current squads only.** A club page in a past season still shows today's squad, and says so.
 - **Old group stages come as one table.** The 2023–24 Champions League groups are returned as one 32-club table, which the page notes.
 - **No assists this season.** The current season's top scorers come without assists, so only goals and games show. Past seasons include them.
+
+### ESPN (match details)
+
+ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't documented or supported by ESPN, but it's public, needs no key and allows browser requests. It has what football-data.org's free plan doesn't: lineups, formations, a minute-by-minute timeline and match stats.
+
+| Endpoint | Used for |
+|---|---|
+| `/{league}/scoreboard?dates=YYYYMMDD` | that day's games, to find ESPN's id for the football-data.org match |
+| `/{league}/summary?event=…` | the timeline, lineups, formations, stats, venue, attendance and last five results |
+
+- **Matching the two APIs.** A game is the same game when it kicks off within 3 hours and both clubs match, by three-letter code or by a shared distinctive word in the name ("Wolverhampton Wanderers FC" and "Wolverhampton Wanderers").
+- **One date only.** The scoreboard rejects date ranges, and European kick-offs fall on the same calendar day in UTC and in ESPN's US Eastern dates.
+- **Unofficial.** If ESPN changes it, only the match-details tabs show their error card; head-to-head still comes from football-data.org. Responses are cached for 5 minutes and paced at 30 a minute.
 
 ### API-Football (Team Builder)
 
@@ -117,6 +132,7 @@ src/
   api/createFetcher.js  shared fetch helper: cache, rate limiting, in-flight request sharing
   api/footballData.js   football-data.org URLs, errors, squad grouping
   api/apiFootball.js    API-Football URLs, errors, ratings and squad shapes
+  api/espn.js           ESPN URLs, match lookup between the two APIs, scoreboard and summary
   hooks/useFetch.js     custom hook: data, loading, error and retry for one url
   hooks/useClubSquad.js custom hook: a club's squad with OVRs (two requests combined)
   hooks/useStoredState.js custom hook: useState saved to localStorage, with a validity check
@@ -131,6 +147,11 @@ src/
     TopScorers.jsx      top 10 scorers
     ClubView.jsx        a club's info, games and squad with search
     SchedulePage.jsx    one day's games in every competition, with day picker and filter
+    MatchDetails.jsx    match dialog: score, venue, and the Timeline / Lineups / Stats / Head-to-head tabs
+    MatchTimeline.jsx   goals, cards and substitutions by minute
+    MatchLineups.jsx    both starting elevens with formation, then the bench
+    MatchStats.jsx      side-by-side match stats with share bars
+    HeadToHead.jsx      past meetings, win tally and recent form
     MatchList.jsx       games as home · score or kick-off · away
     ErrorToggle.jsx     the Simulate API failure checkbox
     ErrorBoundary.jsx   safety net around each page: an error card instead of a blank screen
