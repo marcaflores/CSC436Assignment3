@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ageFrom, groupSquad } from '../api/footballData'
 import { normalize } from '../utils/normalize'
 import { FetchError, LoadingRows } from './FetchStatus'
+import FollowButton from './FollowButton'
 import MatchList from './MatchList'
 import PlayerAvatar from './PlayerAvatar'
 
@@ -151,19 +152,23 @@ function ClubPage({ club, team, matches, simulateError, headingRef }) {
   return (
     <section className="explore-view" aria-labelledby="explore-heading">
       <div className="club-hero">
-        <div className="explore-view__heading">
-          <span className="explore-view__emblem explore-view__emblem--club">
-            <img src={club.crest} alt="" />
-          </span>
-          <div>
-            <h2 id="explore-heading" className="explore-view__title" ref={headingRef} tabIndex={-1}>
-              {name}
-            </h2>
-            <p className="explore-view__subtitle">
-              {isPastSeason ? 'Finished ' : ''}
-              {ordinal(standing.position)} in {seasonText}
-            </p>
+        <div className="club-hero__top">
+          <div className="explore-view__heading">
+            <span className="explore-view__emblem explore-view__emblem--club">
+              <img src={club.crest} alt="" />
+            </span>
+            <div>
+              <h2 id="explore-heading" className="explore-view__title" ref={headingRef} tabIndex={-1}>
+                {name}
+              </h2>
+              <p className="explore-view__subtitle">
+                {isPastSeason ? 'Finished ' : ''}
+                {ordinal(standing.position)} in {seasonText}
+              </p>
+            </div>
           </div>
+          {/* Past seasons are a look back, so following is only offered for this season. */}
+          {!isPastSeason && <FollowButton club={club} />}
         </div>
 
         <dl className="stat-strip">

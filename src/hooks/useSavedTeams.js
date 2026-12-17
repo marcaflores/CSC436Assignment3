@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from './useAuth'
+import { describeDatabaseError as messageOf } from '../api/accounts'
 
 export const MAX_TEAM_PLAYERS = 30
 
@@ -8,13 +9,6 @@ const COLUMNS = 'id, name, players, created_at'
 // Only what the app needs from a scouted player, so a saved team stays small.
 function toSavedPlayer({ id, name, position, rating, ratingEstimated, photo, club }) {
   return { id, name, position, rating, ratingEstimated: Boolean(ratingEstimated), photo, club }
-}
-
-function messageOf(error) {
-  if (/relation .* does not exist|could not find the table/i.test(error?.message ?? '')) {
-    return 'The teams table is missing: run supabase/schema.sql in the Supabase SQL editor.'
-  }
-  return error?.message || "Couldn't reach the database. Check your connection and try again."
 }
 
 // The signed-in user's saved teams, from the `teams` table in Supabase. Loading follows the same

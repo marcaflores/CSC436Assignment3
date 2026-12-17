@@ -3138,3 +3138,110 @@
 :root[data-theme='dark'] .lineups__sub--off {
   color: #fca5a5;
 }
+
+/* ------------------------------------------------------------------------------------------
+   Following clubs and My KickoffFC
+   ------------------------------------------------------------------------------------------ */
+.club-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.follow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.follow-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1.1rem;
+  text-decoration: none;
+}
+
+.my-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .my-page {
+    grid-template-columns: 1fr minmax(260px, 340px);
+  }
+}
+
+.my-page__clubs,
+.my-page__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.my-page__account {
+  max-width: none;
+  align-items: center;
+}
+
+.followed-clubs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 700px) {
+  .followed-clubs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.followed-club__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.followed-club__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.followed-club__name {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.followed-club__league {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.followed-club__news {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.followed-club__news a {
+  color: var(--color-link);
+}
+
+/* Saved teams on My KickoffFC are links to the Team Builder, styled like its team buttons */
+a.teams-list__item {
+  text-decoration: none;
+}

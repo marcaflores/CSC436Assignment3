@@ -18,6 +18,7 @@ KickoffFC has five pages. **Explore** covers the top five European leagues and t
 - **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups drawn on a pitch in their formations (with goals, cards, and the minute each substitute came on ▲ or went off ▼), match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
 - **News:** the latest ESPN stories for each league and the Champions League, with photos, bylines and how long ago each was published. Filter headlines by any word, such as a club (accents optional). Each card opens the full story on ESPN
 - **Accounts:** sign in or create an account with just a username and a password (no email). The header shows who's signed in, and you stay signed in after a reload
+- **Follow clubs and My KickoffFC:** signed in, press **Follow** on any club page (every league, MLS and Liga MX included). The account page becomes **My KickoffFC**: each club you follow with its latest result and next game (both open the match details) and recent ESPN headlines that mention it, plus your saved teams and your account
 - **Team Builder (saved teams):** signed-in users create named teams, add players they like from any club's squad (with photos and ratings), remove them, rename or delete a team, and see its size and average rating. Teams are saved in Supabase, so they follow you to any device. **Play in Team Battle** adds a team's players to the battle squad
 - **Real squads for both builders:** browse the top five European leagues, MLS and Liga MX and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
@@ -86,13 +87,14 @@ ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't docum
 - **MLS and Liga MX** aren't on football-data.org's free plan, so their whole Explore section comes from ESPN. ESPN's answers are turned into football-data.org's shapes ([`src/api/espn.js`](src/api/espn.js)), so the same table, match list, scorer and club components show both. ESPN files games under US Eastern dates, so the Schedule page asks for the one or two Eastern dates your local day covers. ESPN has no coach, stadium or past-meetings data for these clubs, so those are left out.
 - **Unofficial.** If ESPN changes it, only the match-details tabs show their error card; head-to-head still comes from football-data.org. Responses are cached for 5 minutes and paced at 30 a minute.
 
-### Supabase (accounts and saved teams)
+### Supabase (accounts, saved teams and followed clubs)
 
 [Supabase](https://supabase.com/) handles sign-in, through its JavaScript client and the project's **publishable** key. That key is meant to be public: on its own it can only do what the database's row-level security rules allow. The secret key is never used by the app.
 
 - **Username only.** Supabase accounts need an email, so the app turns a username into `username@kickoff.app` behind the scenes and only ever shows the username. Email confirmation is turned off in the Supabase project, because those addresses can't receive mail.
 - **Usernames** are 3 to 20 lowercase letters, numbers or `_`, and passwords are at least 6 characters. The form checks both before sending anything, and Supabase's errors are reworded for usernames ("That username is taken", "Wrong username or password").
 - **Saved teams** live in one table, `teams` (an id, the owner's user id, a name, the players as JSON, and timestamps), created by [`supabase/schema.sql`](supabase/schema.sql). **Row-level security** is what keeps them private: the rules only let a signed-in user read, create, change or delete rows whose owner is them, and signed-out visitors can't read the table at all. The owner is filled in by the database from the session, so the browser never chooses it. A team holds at most 30 players and a name of 1 to 40 characters, checked by the database too.
+- **Followed clubs** live in a second table, `follows` (the owner, a club id such as `football-data:57` or `espn:182` because the two sources number clubs differently, the club's name, crest and competition), with the same kind of row-level security: users only see, add and remove their own.
 - **Changes show at once.** Adding or removing a player, renaming and deleting update the page straight away and are saved in the background. If a save fails, the team goes back to what's in the database and the page says what went wrong.
 - **Loaded separately.** The Supabase library is about 200 kB, so it's downloaded after the first page appears rather than slowing every page down. If that download fails, the account page shows an error with **Try again**.
 
@@ -130,7 +132,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 `FOOTBALL_DATA_KEY` has no `VITE_` prefix on purpose: only the dev server and the Netlify Function read it, so it stays out of the browser bundle.
 
-Create the saved-teams table once: in the Supabase dashboard, open **SQL Editor → New query**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. In **Authentication → Sign In / Providers → Email**, turn off **Confirm email**.
+Create the tables (saved teams and followed clubs) once, and again after pulling a version that adds a table: in the Supabase dashboard, open **SQL Editor → New query**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. In **Authentication → Sign In / Providers → Email**, turn off **Confirm email**.
 
 Then:
 
@@ -150,7 +152,7 @@ Deployed on Netlify. The build settings are in [`netlify.toml`](netlify.toml): b
 
 ```
 supabase/
-  schema.sql            the teams table and its row-level security rules
+  schema.sql            the teams and follows tables and their row-level security rules
 netlify/functions/
   football-data.mjs     proxy that adds the football-data.org key on the server
 src/
@@ -164,6 +166,7 @@ src/
   hooks/useClubSquad.js custom hook: a club's squad with OVRs (two requests combined)
   hooks/useStoredState.js custom hook: useState saved to localStorage, with a validity check
   hooks/useEspnDay.js   custom hook: one ESPN league's games on a local day
+  hooks/useFollows.js   custom hook: the signed-in user's followed clubs, with follow and unfollow
   hooks/useSavedTeams.js custom hook: the signed-in user's saved teams, with create, rename, players and delete
   hooks/useAuth.js      the signed-in user and sign in, sign up and sign out, from AuthProvider
   api/accounts.js       username rules and messages; the username-to-email mapping
@@ -195,6 +198,9 @@ src/
     AuthProvider.jsx    loads Supabase after first paint and keeps the session in step
     AccountPage.jsx     sign in, create an account, or sign out
     TeamsPage.jsx       Team Builder: your saved teams, their players, and the scout panel
+    FollowButton.jsx    Follow / Following on a club page
+    MyKickoff.jsx       My KickoffFC: your clubs, your saved teams and your account
+    FollowedClubCard.jsx one followed club: last result, next game and headlines
     ScoutPlayers.jsx    league picker, then the club grid or a club's squad
     ClubPicker.jsx      grid of clubs in the chosen league
     ClubPlayers.jsx     a club's squad with search and position filter

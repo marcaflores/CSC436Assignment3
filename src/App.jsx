@@ -176,7 +176,7 @@ function App() {
           />
         )}
 
-        {page === 'account' && <AccountPage />}
+        {page === 'account' && <AccountPage simulateError={simulateError} />}
 
         {page === 'builder' && (
           <TeamsPage

@@ -3,6 +3,7 @@ import { USERNAME_RULE } from '../api/accounts'
 import { useAuth } from '../hooks/useAuth'
 import { FetchError } from './FetchStatus'
 import Icon from './Icon'
+import MyKickoff from './MyKickoff'
 import PageHero from './PageHero'
 
 const MIN_PASSWORD = 6
@@ -18,9 +19,9 @@ function validate(mode, { username, password, confirm }) {
   return errors
 }
 
-// Sign in, create an account, or (once signed in) sign out. Accounts are just a username and a
-// password; they're what saved teams on the Team Builder belong to.
-function AccountPage() {
+// Sign in or create an account; once signed in, the My KickoffFC page. Accounts are just a
+// username and a password; saved teams and followed clubs belong to them.
+function AccountPage({ simulateError }) {
   const auth = useAuth()
   const [mode, setMode] = useState('signin')
   const [form, setForm] = useState({ username: '', password: '', confirm: '' })
@@ -71,26 +72,8 @@ function AccountPage() {
       return <FetchError title="Accounts unavailable" error={auth.loadError} onRetry={auth.retryLoad} />
     }
 
-    if (auth.user) {
-      return (
-        <div className="account-card">
-          <span className="account-card__avatar" aria-hidden="true">
-            {auth.username.slice(0, 2).toUpperCase()}
-          </span>
-          <p className="account-card__name">
-            Signed in as <strong>{auth.username}</strong>
-          </p>
-          <div className="account-card__actions">
-            <a className="btn btn--primary account-card__link" href="#builder">
-              <Icon name="shirt" size={18} /> My teams
-            </a>
-            <button type="button" className="btn btn--outline" onClick={auth.signOut}>
-              Sign out
-            </button>
-          </div>
-        </div>
-      )
-    }
+    // Signed in, this page is the user's own: their clubs, their teams and their account.
+    if (auth.user) return <MyKickoff simulateError={simulateError} />
 
     const isSignup = mode === 'signup'
     const fieldProps = (field) => ({
@@ -183,9 +166,9 @@ function AccountPage() {
   }
 
   return (
-    <main className="page">
+    <main className={`page ${auth.user ? 'page--wide' : ''}`}>
       <PageHero pageId="account" />
-      <div className="page__body account-page">{renderBody()}</div>
+      <div className={`page__body ${auth.user ? '' : 'account-page'}`}>{renderBody()}</div>
     </main>
   )
 }

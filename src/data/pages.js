@@ -34,9 +34,9 @@ export const PAGES = [
   // Reached from the account button in the header rather than the nav.
   {
     id: 'account',
-    label: 'Account',
+    label: 'My KickoffFC',
     icon: 'user',
-    lead: 'Sign in with a username and password to save your own teams.',
+    lead: 'Your clubs, your saved teams and your account, after signing in with a username and password.',
     inNav: false,
   },
 ]

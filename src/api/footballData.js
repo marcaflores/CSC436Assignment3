@@ -61,7 +61,7 @@ export function seasonLabel(season) {
 }
 
 // Seasons start in July or later, so before July the current season began last year.
-function currentStartYear() {
+export function currentStartYear() {
   const now = new Date()
   return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1
 }

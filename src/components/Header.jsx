@@ -53,7 +53,7 @@ function Header({ page }) {
             className="squad-chip account-chip"
             href="#account"
             aria-current={page === 'account' ? 'page' : undefined}
-            aria-label={user ? `Account: signed in as ${username}` : 'Sign in'}
+            aria-label={user ? `My KickoffFC: signed in as ${username}` : 'Sign in'}
           >
             <Icon name="user" size={18} />
             <span className="account-chip__label">{user ? username : 'Sign in'}</span>

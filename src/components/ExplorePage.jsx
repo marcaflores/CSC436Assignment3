@@ -36,7 +36,8 @@ function ExplorePage({ explore, onNavigate, simulateError }) {
   // The season stays picked when switching leagues, so you can compare the same year across them.
   const openLeague = (nextCode) => navigate({ code: nextCode, season, club: null })
   const changeSeason = (nextSeason) => navigate({ code, season: nextSeason, club: null })
-  const openClub = (nextClub) => navigate({ code, season, club: nextClub })
+  // The competition goes with the club, for following it from the club page.
+  const openClub = (nextClub) => navigate({ code, season, club: { ...nextClub, competitionCode: code } })
 
   return (
     <main className="page">

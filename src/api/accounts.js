@@ -30,3 +30,12 @@ export function describeAuthError(error) {
   if (/fetch|network/i.test(message)) return "Couldn't reach the account server. Check your connection."
   return message || 'Something went wrong. Try again.'
 }
+
+// Database errors in words a user can act on. A missing table means the setup script hasn't been
+// run (or re-run since a table was added).
+export function describeDatabaseError(error) {
+  if (/relation .* does not exist|could not find the table/i.test(error?.message ?? '')) {
+    return 'The database tables are missing: run supabase/schema.sql in the Supabase SQL editor.'
+  }
+  return error?.message || "Couldn't reach the database. Check your connection and try again."
+}
