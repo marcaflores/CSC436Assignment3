@@ -51,8 +51,8 @@ function App() {
   // One switch for every page, so the error state is on or off everywhere.
   const [simulateError, setSimulateError] = useState(false)
   // The squad and both lineups are saved, so a reload doesn't throw away the user's work.
-  const [squad, setSquad] = useStoredState('lets-play-soccer:squad', [], Array.isArray)
-  const [teams, setTeams] = useStoredState('lets-play-soccer:teams', INITIAL_TEAMS, isValidTeams)
+  const [squad, setSquad] = useStoredState('kickoff-fc:squad', [], Array.isArray)
+  const [teams, setTeams] = useStoredState('kickoff-fc:teams', INITIAL_TEAMS, isValidTeams)
   const [viewMode, setViewMode] = useState('team1')
   const [matchResult, setMatchResult] = useState(null)
 

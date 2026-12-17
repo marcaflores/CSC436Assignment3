@@ -1,4 +1,4 @@
-# Let's Play Soccer
+# KickoffFC
 
 Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev) + React, using data from two APIs: [football-data.org](https://www.football-data.org/) and [API-Football](https://www.api-football.com/).
 
@@ -6,7 +6,7 @@ Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev)
 
 **AI use:** built with help from Claude. See [AI-LOG.md](AI-LOG.md) for what I asked for, the decisions and what I checked.
 
-Let's Play Soccer has three pages. **Explore** covers the top five European leagues and the Champions League, this season or one of the three before it: each league's table, a matchday's games and the top scorers, then each club's results, next games and current squad. **Schedule** lists every game in those six competitions on any day, with live scores. **Team Builder** is a soccer team builder that uses real players: scout a club's squad with photos and ratings, add players to your own squad, pick a formation for each of two teams, then click a position on the field to choose from the players who can play it. Once both lineups are full, kick off a simulated match. The team with the higher average rating wins.
+KickoffFC has three pages. **Explore** covers the top five European leagues and the Champions League, this season or one of the three before it: each league's table, a matchday's games and the top scorers, then each club's results, next games and current squad. **Schedule** lists every game in those six competitions on any day, with live scores. **Team Builder** is a soccer team builder that uses real players: scout a club's squad with photos and ratings, add players to your own squad, pick a formation for each of two teams, then click a position on the field to choose from the players who can play it. Once both lineups are full, kick off a simulated match. The team with the higher average rating wins.
 
 ## Features
 

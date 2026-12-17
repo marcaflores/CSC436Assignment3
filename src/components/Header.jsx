@@ -24,7 +24,7 @@ function Header({ squadSize, page }) {
           <span className="app-header__logo">
             <Icon name="ball" size={22} />
           </span>
-          <h1 className="app-header__title">Let's Play Soccer</h1>
+          <h1 className="app-header__title">KickoffFC</h1>
         </a>
 
         {/* Real links to #hashes: the back button and shared links both work. */}
