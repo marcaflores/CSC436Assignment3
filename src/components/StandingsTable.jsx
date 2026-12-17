@@ -4,8 +4,9 @@ function formatGoalDiff(goalDifference) {
   return goalDifference > 0 ? `+${goalDifference}` : String(goalDifference)
 }
 
-// The league table. The request lives in LeagueView, which passes its { data, loading, error, retry }.
-function StandingsTable({ competition, standings, onOpenClub }) {
+// One league table. The request lives in the league view (football-data.org or ESPN), which passes
+// { data, loading, error, retry } in football-data.org's shape.
+function StandingsTable({ competition, standings, onOpenClub, title = 'Table' }) {
   const { data, loading, error, retry } = standings
 
   function renderTable() {
@@ -26,7 +27,9 @@ function StandingsTable({ competition, standings, onOpenClub }) {
           </p>
         )}
         <table className="standings">
-          <caption className="visually-hidden">{competition.name} table</caption>
+          <caption className="visually-hidden">
+            {competition.name} {title === 'Table' ? 'table' : title}
+          </caption>
           <thead>
             <tr>
               <th scope="col">
@@ -85,7 +88,7 @@ function StandingsTable({ competition, standings, onOpenClub }) {
 
   return (
     <div className="explore-panel">
-      <h3 className="explore-panel__title">Table</h3>
+      <h3 className="explore-panel__title">{title}</h3>
       {renderTable()}
     </div>
   )

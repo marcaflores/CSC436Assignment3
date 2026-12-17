@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useFetch } from '../hooks/useFetch'
-import { COMPETITIONS } from '../api/footballData'
+import { COMPETITIONS } from '../data/competitions'
 import { ESPN_LEAGUES, espnUrl, fetchNews } from '../api/espn'
 import { normalize } from '../utils/normalize'
 import { FetchError, LoadingCards } from './FetchStatus'

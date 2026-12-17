@@ -1,14 +1,19 @@
 import { useFetch } from '../hooks/useFetch'
-import { COMPETITIONS, fetchMatches, footballDataUrl } from '../api/footballData'
+import { useEspnDay } from '../hooks/useEspnDay'
+import { fetchMatches, footballDataUrl } from '../api/footballData'
+import { COMPETITIONS, FOOTBALL_DATA_COMPETITIONS } from '../data/competitions'
 import { addDays, formatLongDate, todayKey, toDateKey } from '../utils/dates'
 import { FetchError, LoadingRows } from './FetchStatus'
 import Icon from './Icon'
 import PageHero from './PageHero'
 import MatchList from './MatchList'
 
-const COMPETITION_CODES = COMPETITIONS.map((competition) => competition.code).join(',')
+// football-data.org's codes for its six competitions; MLS and Liga MX come from ESPN below.
+const COMPETITION_CODES = FOOTBALL_DATA_COMPETITIONS.map((competition) => competition.code).join(',')
+const [MLS, LIGA_MX] = COMPETITIONS.filter((competition) => competition.source === 'espn')
 
-// Every game in the six competitions on one day, in the user's local time.
+// Every game in all eight competitions on one day, in the user's local time: one football-data.org
+// request for Europe, and ESPN for MLS and Liga MX. Each source loads and fails on its own.
 // `schedule.date` is null for today; the filter only narrows games already loaded.
 function SchedulePage({ schedule, onScheduleChange, simulateError }) {
   const today = todayKey()
@@ -22,9 +27,20 @@ function SchedulePage({ schedule, onScheduleChange, simulateError }) {
     { dateFrom: addDays(date, -1), dateTo: addDays(date, 2), competitions: COMPETITION_CODES },
     { broken: simulateError },
   )
-  const { data, loading, error, retry } = useFetch(url, fetchMatches)
+  const europe = useFetch(url, fetchMatches)
+  const mls = useEspnDay(MLS, date, simulateError)
+  const ligaMx = useEspnDay(LIGA_MX, date, simulateError)
 
-  const dayMatches = (data?.matches ?? []).filter(
+  const sources = [
+    { name: 'Europe', loading: europe.loading, error: europe.error, retry: europe.retry },
+    { name: MLS.name, ...mls },
+    { name: LIGA_MX.name, ...ligaMx },
+  ]
+  const loading = sources.every((source) => source.loading)
+  const anyLoading = sources.some((source) => source.loading)
+  const failed = sources.filter((source) => source.error)
+
+  const dayMatches = [...(europe.data?.matches ?? []), ...mls.matches, ...ligaMx.matches].filter(
     (match) => toDateKey(new Date(match.utcDate)) === date,
   )
   const groups = COMPETITIONS.map((entry) => ({
@@ -45,13 +61,25 @@ function SchedulePage({ schedule, onScheduleChange, simulateError }) {
 
   function renderGames() {
     if (loading) return <LoadingRows label="Loading games…" rows={6} />
-    if (error) return <FetchError title="Couldn't load games" error={error} onRetry={retry} />
-    if (dayMatches.length === 0) return <p className="empty-state">No games on this day.</p>
+
+    const errors = failed.map((source) => (
+      <FetchError
+        key={source.name}
+        title={source.name === 'Europe' ? "Couldn't load the European games" : `Couldn't load ${source.name} games`}
+        error={source.error}
+        onRetry={source.retry}
+      />
+    ))
+    const stillLoading = anyLoading && <LoadingRows key="loading" label="Loading more games…" rows={2} />
+
+    if (dayMatches.length === 0) {
+      return [...errors, stillLoading || <p key="none" className="empty-state">No games on this day.</p>]
+    }
     if (visibleGroups.length === 0) {
-      return <p className="empty-state">No games in this competition on this day.</p>
+      return [...errors, <p key="none" className="empty-state">No games in this competition on this day.</p>]
     }
 
-    return visibleGroups.map((group) => (
+    const games = visibleGroups.map((group) => (
       <section key={group.code} className="explore-panel" aria-labelledby={`schedule-${group.code}`}>
         <h3 id={`schedule-${group.code}`} className="explore-panel__title schedule__competition">
           <img className="schedule__emblem" src={group.emblem} alt="" />
@@ -61,6 +89,7 @@ function SchedulePage({ schedule, onScheduleChange, simulateError }) {
         <MatchList matches={group.matches} showDate={false} simulateError={simulateError} />
       </section>
     ))
+    return [...errors, ...games, stillLoading]
   }
 
   return (
@@ -114,8 +143,8 @@ function SchedulePage({ schedule, onScheduleChange, simulateError }) {
           <div>
             <h2 className="explore-view__title">{formatLongDate(date)}</h2>
             <p className="explore-view__subtitle">
-              {loading || error
-                ? 'Games in the top five leagues and the Champions League'
+              {loading || failed.length === sources.length
+                ? "Games in Europe's top leagues, the Champions League, MLS and Liga MX"
                 : `${dayMatches.length} ${dayMatches.length === 1 ? 'game' : 'games'} · times in your time zone`}
             </p>
           </div>
@@ -129,7 +158,7 @@ function SchedulePage({ schedule, onScheduleChange, simulateError }) {
             {COMPETITIONS.map((entry) => (
               <option key={entry.code} value={entry.code}>
                 {entry.name}
-                {data ? ` (${groups.find((group) => group.code === entry.code)?.matches.length ?? 0})` : ''}
+                {!loading ? ` (${groups.find((group) => group.code === entry.code)?.matches.length ?? 0})` : ''}
               </option>
             ))}
           </select>

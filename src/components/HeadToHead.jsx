@@ -9,12 +9,18 @@ const RESULT_LABELS = { W: 'Won', D: 'Drew', L: 'Lost' }
 // Past meetings from football-data.org (free on its plan), plus each club's last five results
 // from the ESPN summary the dialog already loaded, when it has arrived.
 function HeadToHead({ match, summary, simulateError }) {
-  const url = footballDataUrl(`/matches/${match.id}/head2head`, { limit: 10 }, { broken: simulateError })
+  // Past meetings come from football-data.org, so ESPN-only leagues (MLS, Liga MX) just show form.
+  const url = match.espnId
+    ? null
+    : footballDataUrl(`/matches/${match.id}/head2head`, { limit: 10 }, { broken: simulateError })
   const { data, loading, error, retry } = useFetch(url, fetchHeadToHead)
 
   const form = summary?.lastFiveGames ?? []
 
   function renderMeetings() {
+    if (match.espnId) {
+      return <p className="empty-state">Past meetings aren't available for {match.competition?.name}.</p>
+    }
     if (loading) return <LoadingRows label="Loading head-to-head…" rows={4} />
     if (error) return <FetchError title="Couldn't load the head-to-head" error={error} onRetry={retry} />
 

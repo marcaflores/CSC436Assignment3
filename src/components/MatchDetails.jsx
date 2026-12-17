@@ -54,11 +54,12 @@ function MatchDetails({ match, simulateError, onClose }) {
   const close = () => dialogRef.current.close()
 
   const league = ESPN_LEAGUES[match.competition?.code]
-  const scoreboardUrl = league
+  // Matches from ESPN (MLS, Liga MX) already know their ESPN id, so they skip the lookup.
+  const scoreboardUrl = league && !match.espnId
     ? espnUrl(league, 'scoreboard', { dates: scoreboardDate(match.utcDate) }, { broken: simulateError })
     : null
   const scoreboard = useFetch(scoreboardUrl, fetchScoreboard)
-  const eventId = scoreboard.data ? findEspnEventId(match, scoreboard.data.events) : null
+  const eventId = match.espnId ?? (scoreboard.data ? findEspnEventId(match, scoreboard.data.events) : null)
   const summaryUrl = eventId
     ? espnUrl(league, 'summary', { event: eventId }, { broken: simulateError })
     : null

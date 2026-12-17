@@ -6,19 +6,20 @@ Async React project (Project 3) for CSC 436. Built with [Vite](https://vite.dev)
 
 **AI use:** built with help from Claude. See [AI-LOG.md](AI-LOG.md) for what I asked for, the decisions and what I checked.
 
-KickoffFC has five pages. **Explore** covers the top five European leagues and the Champions League, this season or one of the three before it: tables, matchdays, top scorers, and each club's results, next games and squad. **Schedule** lists every game in those six competitions on any day, with live scores, and every game opens its timeline, lineups, stats and head-to-head. **News** has the latest ESPN stories. **Team Builder** lets signed-in users save their own teams of the players they like. **Team Battle** sets two lineups from your squad on the field and kicks off a simulated match. The team with the higher average rating wins.
+KickoffFC has five pages. **Explore** covers the top five European leagues and the Champions League (this season or one of the three before it), plus MLS and Liga MX: tables, matchdays, top scorers, and each club's results, next games and squad. **Schedule** lists every game in those eight competitions on any day, with live scores, and every game opens its timeline, lineups, stats and head-to-head. **News** has the latest ESPN stories. **Team Builder** lets signed-in users save their own teams of the players they like. **Team Battle** sets two lineups from your squad on the field and kicks off a simulated match. The team with the higher average rating wins.
 
 ## Features
 
 - **League pages (Explore):** the Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and Champions League, each with its table, the current matchday's games (scores for finished and live games, kick-off times in your time zone for the rest) and the top 10 scorers
+- **MLS and Liga MX (Explore):** both from ESPN: MLS's Eastern and Western Conference tables, the current Liga MX tournament table, the latest games, the top scorers with assists, and each club's squad and season games, all with match details. Past seasons aren't offered for these two
 - **Past seasons (Explore):** pick 2023–24, 2024–25 or 2025–26 from the season menu for that season's final table, top scorers (with assists), last matchday and winner when the API lists one. For a past Champions League season it shows the final instead. The season stays picked when you switch leagues
 - **Club pages (Explore):** click a club in the table for its coach, stadium, founding year and colours, its place in the table, its last 5 results and next 3 games in every competition, and its current squad grouped by position with age and nationality. In a past season, the results are that season's last 5 games
-- **Schedule:** Yesterday, Today and Tomorrow buttons, previous and next day arrows, and a date picker. Games are grouped by competition, in your time zone, and a menu narrows them to one competition (with how many games each has that day)
+- **Schedule:** every game in all eight competitions, with Yesterday, Today and Tomorrow buttons, previous and next day arrows, and a date picker. Games are grouped by competition, in your time zone, and a menu narrows them to one competition (with how many games each has that day)
 - **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups drawn on a pitch in their formations (with goals, cards, and the minute each substitute came on ▲ or went off ▼), match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
 - **News:** the latest ESPN stories for each league and the Champions League, with photos, bylines and how long ago each was published. Filter headlines by any word, such as a club (accents optional). Each card opens the full story on ESPN
 - **Accounts:** sign in or create an account with just a username and a password (no email). The header shows who's signed in, and you stay signed in after a reload
 - **Team Builder (saved teams):** signed-in users create named teams, add players they like from any club's squad (with photos and ratings), remove them, rename or delete a team, and see its size and average rating. Teams are saved in Supabase, so they follow you to any device. **Play in Team Battle** adds a team's players to the battle squad
-- **Real squads for both builders:** browse the same five leagues and see each club's current squad with player photos and club crests
+- **Real squads for both builders:** browse the top five European leagues, MLS and Liga MX and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
 - **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position when scouting. Both work on the squad already loaded, so typing never sends a request
 - **Loading, error and data states:** every request shows a loading skeleton, then either the data or an error message with a **Try again** button. A response that isn't JSON, or is missing what a panel reads, shows that panel's error too instead of blanking the page, and an error boundary around each page catches anything else
@@ -75,9 +76,14 @@ ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't docum
 | `/{league}/scoreboard?dates=YYYYMMDD` | that day's games, to find ESPN's id for the football-data.org match |
 | `/{league}/summary?event=…` | the timeline, lineups, formations, stats, venue, attendance and last five results |
 | `/{league}/news?limit=30` | the News page's stories |
+| `/{league}/scoreboard` | MLS and Liga MX: the latest games, and (with `?dates=`) the Schedule page's games |
+| `apis/v2/…/{league}/standings` | MLS and Liga MX tables, one per conference or tournament |
+| `site.web.api.espn.com/…/{league}/statistics` | MLS and Liga MX top scorers and assists |
+| `/{league}/teams/{id}/roster`, `/teams/{id}/schedule` | an MLS or Liga MX club's squad and season games |
 
 - **Matching the two APIs.** A game is the same game when it kicks off within 3 hours and both clubs match, by three-letter code or by a shared distinctive word in the name ("Wolverhampton Wanderers FC" and "Wolverhampton Wanderers").
 - **One date only.** The scoreboard rejects date ranges, and European kick-offs fall on the same calendar day in UTC and in ESPN's US Eastern dates.
+- **MLS and Liga MX** aren't on football-data.org's free plan, so their whole Explore section comes from ESPN. ESPN's answers are turned into football-data.org's shapes ([`src/api/espn.js`](src/api/espn.js)), so the same table, match list, scorer and club components show both. ESPN files games under US Eastern dates, so the Schedule page asks for the one or two Eastern dates your local day covers. ESPN has no coach, stadium or past-meetings data for these clubs, so those are left out.
 - **Unofficial.** If ESPN changes it, only the match-details tabs show their error card; head-to-head still comes from football-data.org. Responses are cached for 5 minutes and paced at 30 a minute.
 
 ### Supabase (accounts and saved teams)
@@ -152,10 +158,12 @@ src/
   api/createFetcher.js  shared fetch helper: cache, rate limiting, in-flight request sharing
   api/footballData.js   football-data.org URLs, errors, squad grouping
   api/apiFootball.js    API-Football URLs, errors, ratings and squad shapes
-  api/espn.js           ESPN URLs, match lookup between the two APIs, scoreboard and summary
+  api/espn.js           ESPN URLs, match lookup between the APIs, and converters for MLS and Liga MX
+  data/competitions.js  every competition, where its data comes from, and its ESPN code
   hooks/useFetch.js     custom hook: data, loading, error and retry for one url
   hooks/useClubSquad.js custom hook: a club's squad with OVRs (two requests combined)
   hooks/useStoredState.js custom hook: useState saved to localStorage, with a validity check
+  hooks/useEspnDay.js   custom hook: one ESPN league's games on a local day
   hooks/useSavedTeams.js custom hook: the signed-in user's saved teams, with create, rename, players and delete
   hooks/useAuth.js      the signed-in user and sign in, sign up and sign out, from AuthProvider
   api/accounts.js       username rules and messages; the username-to-email mapping
@@ -169,7 +177,10 @@ src/
     StandingsTable.jsx  the current table; each club opens its page
     MatchdayResults.jsx a matchday's games, or a past Champions League final
     TopScorers.jsx      top 10 scorers
-    ClubView.jsx        a club's info, games and squad with search
+    ClubView.jsx        a football-data.org club: fetches its info, squad and games
+    ClubPage.jsx        the club page layout: stats strip, games, squad with search
+    EspnLeagueView.jsx  an MLS or Liga MX league page from ESPN
+    EspnClubView.jsx    an MLS or Liga MX club from ESPN
     SchedulePage.jsx    one day's games in every competition, with day picker and filter
     NewsPage.jsx        ESPN stories per competition, with a headline filter
     MatchDetails.jsx    match dialog: score, venue, and the Timeline / Lineups / Stats / Head-to-head tabs

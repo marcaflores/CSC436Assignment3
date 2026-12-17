@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { COMPETITIONS, yearLabel } from '../api/footballData'
+import { yearLabel } from '../api/footballData'
+import { COMPETITIONS } from '../data/competitions'
 import Icon from './Icon'
 import PageHero from './PageHero'
 import LeagueView from './LeagueView'
 import ClubView from './ClubView'
+import EspnClubView from './EspnClubView'
+import EspnLeagueView from './EspnLeagueView'
 
 // League → club, with football-data.org data for this season or a past one. Where the user is
 // lives in App (`explore`), so it survives a trip to another page and back. Each view only
@@ -11,6 +14,8 @@ import ClubView from './ClubView'
 function ExplorePage({ explore, onNavigate, simulateError }) {
   const { code, season, club } = explore
   const competition = COMPETITIONS.find((entry) => entry.code === code)
+  // MLS and Liga MX come from ESPN, which has no past seasons here, so their season is always this one.
+  const fromEspn = competition.source === 'espn'
 
   // After the user moves to another view, focus its heading so keyboard and screen reader users
   // land on the new content instead of on a button that just disappeared.
@@ -63,7 +68,7 @@ function ExplorePage({ explore, onNavigate, simulateError }) {
                 <button type="button" className="breadcrumbs__link" onClick={() => openLeague(code)}>
                   <Icon name="chevronLeft" size={16} />
                   {competition.name}
-                  {season ? ` ${yearLabel(season)}` : ''}
+                  {season && !fromEspn ? ` ${yearLabel(season)}` : ''}
                 </button>
               </li>
               <li>
@@ -74,14 +79,28 @@ function ExplorePage({ explore, onNavigate, simulateError }) {
         )}
 
         {/* key gives each league and club a fresh view, so a club's search box starts empty */}
-        {club ? (
-          <ClubView
+        {club && fromEspn && (
+          <EspnClubView
             key={club.id}
             club={club}
+            competition={competition}
             simulateError={simulateError}
             headingRef={headingRef}
           />
-        ) : (
+        )}
+        {club && !fromEspn && (
+          <ClubView key={club.id} club={club} simulateError={simulateError} headingRef={headingRef} />
+        )}
+        {!club && fromEspn && (
+          <EspnLeagueView
+            key={code}
+            competition={competition}
+            simulateError={simulateError}
+            onOpenClub={openClub}
+            headingRef={headingRef}
+          />
+        )}
+        {!club && !fromEspn && (
           <LeagueView
             key={`${code}-${season}`}
             competition={competition}

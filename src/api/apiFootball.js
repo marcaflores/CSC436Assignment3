@@ -22,6 +22,8 @@ export const LEAGUES = [
   { id: 135, name: 'Serie A' },
   { id: 78, name: 'Bundesliga' },
   { id: 61, name: 'Ligue 1' },
+  { id: 253, name: 'MLS' },
+  { id: 262, name: 'Liga MX' },
 ]
 
 export function apiUrl(path, params, { broken = false } = {}) {

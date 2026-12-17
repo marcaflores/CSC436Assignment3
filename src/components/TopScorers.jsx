@@ -1,14 +1,9 @@
-import { useFetch } from '../hooks/useFetch'
-import { fetchScorers, footballDataUrl } from '../api/footballData'
 import { FetchError, LoadingRows } from './FetchStatus'
 
-function TopScorers({ competition, seasonParams, simulateError }) {
-  const url = footballDataUrl(
-    `/competitions/${competition.code}/scorers`,
-    { ...seasonParams, limit: 10 },
-    { broken: simulateError },
-  )
-  const { data, loading, error, retry } = useFetch(url, fetchScorers)
+// The top 10 scorers. The request lives in the league view (football-data.org or ESPN), which
+// passes { data: { scorers }, loading, error, retry } in football-data.org's shape.
+function TopScorers({ request }) {
+  const { data, loading, error, retry } = request
 
   function renderList() {
     if (loading) return <LoadingRows label="Loading top scorers…" />

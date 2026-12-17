@@ -1,5 +1,6 @@
 import { useFetch } from '../hooks/useFetch'
 import {
+  fetchScorers,
   fetchStandings,
   footballDataUrl,
   PAST_SEASONS,
@@ -24,6 +25,13 @@ function LeagueView({ competition, seasonYear, onSeasonChange, simulateError, on
   )
   const standings = useFetch(standingsUrl, fetchStandings)
   const season = standings.data?.season
+
+  const scorersUrl = footballDataUrl(
+    `/competitions/${competition.code}/scorers`,
+    { ...seasonParams, limit: 10 },
+    { broken: simulateError },
+  )
+  const scorers = useFetch(scorersUrl, fetchScorers)
 
   // Which games to show beside the table: a past Champions League season's final, a past
   // league's last matchday, or this season's current matchday. Null until the table says which.
@@ -90,7 +98,7 @@ function LeagueView({ competition, seasonYear, onSeasonChange, simulateError, on
               simulateError={simulateError}
             />
           )}
-          <TopScorers competition={competition} seasonParams={seasonParams} simulateError={simulateError} />
+          <TopScorers request={scorers} />
         </div>
       </div>
     </section>
