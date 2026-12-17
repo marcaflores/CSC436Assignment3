@@ -4,7 +4,6 @@ import { COMPETITIONS } from '../api/footballData'
 import { ESPN_LEAGUES, espnUrl, fetchNews } from '../api/espn'
 import { normalize } from '../utils/normalize'
 import { FetchError, LoadingCards } from './FetchStatus'
-import ErrorToggle from './ErrorToggle'
 import Icon from './Icon'
 import PageHero from './PageHero'
 
@@ -21,7 +20,7 @@ function timeAgo(isoDate) {
 
 // Headlines from ESPN for one competition. Each card links to the full story on ESPN; only the
 // headline, ESPN's one-line summary and its photo are shown here.
-function NewsPage({ code, onCodeChange, simulateError, onSimulateErrorChange }) {
+function NewsPage({ code, onCodeChange, simulateError }) {
   const [search, setSearch] = useState('')
   const competition = COMPETITIONS.find((entry) => entry.code === code)
 
@@ -118,10 +117,6 @@ function NewsPage({ code, onCodeChange, simulateError, onSimulateErrorChange }) 
         </div>
 
         {renderArticles()}
-
-        <div className="page__footer">
-          <ErrorToggle checked={simulateError} onChange={onSimulateErrorChange} />
-        </div>
       </div>
     </main>
   )

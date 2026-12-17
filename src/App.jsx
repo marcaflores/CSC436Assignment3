@@ -35,6 +35,10 @@ function isValidTeams(saved) {
   )
 }
 
+// Adding ?simulate-failure to the address sends every request to a URL that can't resolve, so each
+// panel shows its error state (for testing and demos). Read once: it stays the same until a reload.
+const simulateError = new URLSearchParams(window.location.search).has('simulate-failure')
+
 function App() {
   // The page lives in the URL hash (#explore, #schedule, #builder), so the back button and
   // shared links work. Clicking a nav link changes the hash, and this listener follows it.
@@ -52,8 +56,6 @@ function App() {
   const [explore, setExplore] = useState(INITIAL_EXPLORE)
   const [schedule, setSchedule] = useState(INITIAL_SCHEDULE)
   const [newsCode, setNewsCode] = useState(COMPETITIONS[0].code)
-  // One switch for every page, so the error state is on or off everywhere.
-  const [simulateError, setSimulateError] = useState(false)
   // The squad and both lineups are saved, so a reload doesn't throw away the user's work.
   const [squad, setSquad] = useStoredState('kickoff-fc:squad', [], Array.isArray)
   const [teams, setTeams] = useStoredState('kickoff-fc:teams', INITIAL_TEAMS, isValidTeams)
@@ -146,7 +148,7 @@ function App() {
 
   return (
     <div className="app">
-      <Header squadSize={squad.length} page={page} />
+      <Header page={page} />
 
       {/* key gives each page a fresh boundary, so switching pages clears a crash */}
       <ErrorBoundary key={page}>
@@ -155,7 +157,6 @@ function App() {
             explore={explore}
             onNavigate={setExplore}
             simulateError={simulateError}
-            onSimulateErrorChange={setSimulateError}
           />
         )}
 
@@ -164,7 +165,6 @@ function App() {
             schedule={schedule}
             onScheduleChange={setSchedule}
             simulateError={simulateError}
-            onSimulateErrorChange={setSimulateError}
           />
         )}
 
@@ -173,7 +173,6 @@ function App() {
             code={newsCode}
             onCodeChange={setNewsCode}
             simulateError={simulateError}
-            onSimulateErrorChange={setSimulateError}
           />
         )}
 
@@ -182,7 +181,6 @@ function App() {
         {page === 'builder' && (
           <TeamsPage
             simulateError={simulateError}
-            onSimulateErrorChange={setSimulateError}
             onSendToBattle={handleSendToBattle}
           />
         )}
@@ -196,7 +194,6 @@ function App() {
                   squad={squad}
                   onAddPlayer={handleAddPlayer}
                   simulateError={simulateError}
-                  onSimulateErrorChange={setSimulateError}
                 />
                 <PlayerForm onAddPlayer={handleAddPlayer} />
               </section>

@@ -16,7 +16,7 @@ function averageRating(players) {
 
 // Team Builder: each signed-in user's own saved teams of players they like. Teams are stored in
 // Supabase (useSavedTeams) and players come from the same scout panel as Team Battle.
-function TeamsPage({ simulateError, onSimulateErrorChange, onSendToBattle }) {
+function TeamsPage({ simulateError, onSendToBattle }) {
   const auth = useAuth()
 
   function renderSignedOut(message) {
@@ -47,7 +47,6 @@ function TeamsPage({ simulateError, onSimulateErrorChange, onSendToBattle }) {
       <SavedTeams
         key={auth.user.id}
         simulateError={simulateError}
-        onSimulateErrorChange={onSimulateErrorChange}
         onSendToBattle={onSendToBattle}
       />
     )
@@ -61,7 +60,7 @@ function TeamsPage({ simulateError, onSimulateErrorChange, onSendToBattle }) {
   )
 }
 
-function SavedTeams({ simulateError, onSimulateErrorChange, onSendToBattle }) {
+function SavedTeams({ simulateError, onSendToBattle }) {
   const { teams, loading, error, retry, createTeam, renameTeam, updatePlayers, deleteTeam } =
     useSavedTeams()
   const [selectedId, setSelectedId] = useState(null)
@@ -162,7 +161,6 @@ function SavedTeams({ simulateError, onSimulateErrorChange, onSendToBattle }) {
           team={selected}
           actionError={actionError}
           simulateError={simulateError}
-          onSimulateErrorChange={onSimulateErrorChange}
           onRename={(name) => run(() => renameTeam(selected.id, name))}
           onAddPlayer={(player) =>
             run(() =>
@@ -190,7 +188,6 @@ function TeamEditor({
   team,
   actionError,
   simulateError,
-  onSimulateErrorChange,
   onRename,
   onAddPlayer,
   onRemovePlayer,
@@ -300,7 +297,6 @@ function TeamEditor({
             squad={team.players}
             onAddPlayer={onAddPlayer}
             simulateError={simulateError}
-            onSimulateErrorChange={onSimulateErrorChange}
           />
         )}
       </div>

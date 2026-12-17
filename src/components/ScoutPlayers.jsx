@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { LEAGUES, SEASON_LABEL } from '../api/apiFootball'
 import ClubPicker from './ClubPicker'
 import ClubPlayers from './ClubPlayers'
-import ErrorToggle from './ErrorToggle'
 
 // Browse real clubs and players from API-Football and add them to the squad.
-function ScoutPlayers({ squad, onAddPlayer, simulateError, onSimulateErrorChange }) {
+function ScoutPlayers({ squad, onAddPlayer, simulateError }) {
   const [leagueId, setLeagueId] = useState(LEAGUES[0].id)
   const [club, setClub] = useState(null)
 
@@ -56,8 +55,6 @@ function ScoutPlayers({ squad, onAddPlayer, simulateError, onSimulateErrorChange
       ) : (
         <ClubPicker leagueId={leagueId} simulateError={simulateError} onSelect={setClub} />
       )}
-
-      <ErrorToggle checked={simulateError} onChange={onSimulateErrorChange} />
     </div>
   )
 }

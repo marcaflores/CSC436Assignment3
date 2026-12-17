@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { COMPETITIONS, yearLabel } from '../api/footballData'
-import ErrorToggle from './ErrorToggle'
 import Icon from './Icon'
 import PageHero from './PageHero'
 import LeagueView from './LeagueView'
@@ -9,7 +8,7 @@ import ClubView from './ClubView'
 // League → club, with football-data.org data for this season or a past one. Where the user is
 // lives in App (`explore`), so it survives a trip to another page and back. Each view only
 // fetches when it's opened.
-function ExplorePage({ explore, onNavigate, simulateError, onSimulateErrorChange }) {
+function ExplorePage({ explore, onNavigate, simulateError }) {
   const { code, season, club } = explore
   const competition = COMPETITIONS.find((entry) => entry.code === code)
 
@@ -93,10 +92,6 @@ function ExplorePage({ explore, onNavigate, simulateError, onSimulateErrorChange
             headingRef={headingRef}
           />
         )}
-
-        <div className="page__footer">
-          <ErrorToggle checked={simulateError} onChange={onSimulateErrorChange} />
-        </div>
       </div>
     </main>
   )

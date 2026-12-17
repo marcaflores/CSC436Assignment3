@@ -35,7 +35,7 @@ KickoffFC has five pages. **Explore** covers the top five European leagues and t
 
 ## Triggering the error state
 
-Check **Simulate API failure** at the bottom of the Explore, Schedule or News page, or at the bottom of the Scout Players panel in Team Builder or Team Battle. It's one setting, shared by every page. Requests then go to a URL that can't resolve, and every panel that loads data shows its error message with a **Try again** button. Uncheck it to load the data again. Going offline and opening something you haven't opened yet shows the same error with an offline message.
+Add `?simulate-failure` to the address, before the `#`: for example [letsplaysoccer.netlify.app/?simulate-failure#explore](https://letsplaysoccer.netlify.app/?simulate-failure#explore). Every request then goes to a URL that can't resolve, so each panel that loads data shows its error message with a **Try again** button, on every page. Remove it from the address to load the data again. Going offline and opening something you haven't opened yet shows the same error with an offline message. (This used to be a checkbox at the bottom of each page; it moved to the address to keep the pages clean.)
 
 ## The APIs
 
@@ -163,7 +163,7 @@ src/
   components/
     Icon.jsx            the SVG icon set (compass, calendar, shirt, sun, moon…)
     PageHero.jsx        the coloured band at the top of each page
-    Header.jsx          title, Explore / Schedule / Team Builder nav, squad count, light/dark toggle
+    Header.jsx          title, page nav, account button, light/dark toggle
     ExplorePage.jsx     league tabs, breadcrumbs, and which view to show
     LeagueView.jsx      a league's season picker, table, matchday and top scorers
     StandingsTable.jsx  the current table; each club opens its page
@@ -180,7 +180,6 @@ src/
     MatchStats.jsx      side-by-side match stats with share bars
     HeadToHead.jsx      past meetings, win tally and recent form
     MatchList.jsx       games as home · score or kick-off · away
-    ErrorToggle.jsx     the Simulate API failure checkbox
     ErrorBoundary.jsx   safety net around each page: an error card instead of a blank screen
     AuthProvider.jsx    loads Supabase after first paint and keeps the session in step
     AccountPage.jsx     sign in, create an account, or sign out

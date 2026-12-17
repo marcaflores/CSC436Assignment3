@@ -3,9 +3,9 @@ import { NAV_PAGES } from '../data/pages'
 import { useAuth } from '../hooks/useAuth'
 import Icon from './Icon'
 
-// Sticky top bar: brand, page links, and the account, squad and theme controls. On phones the page links
+// Sticky top bar: brand, page links, and the account and theme controls. On phones the page links
 // move to a tab bar fixed to the bottom of the screen, where thumbs can reach them.
-function Header({ squadSize, page }) {
+function Header({ page }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light')
   const isDark = theme === 'dark'
   const { user, username } = useAuth()
@@ -57,14 +57,6 @@ function Header({ squadSize, page }) {
           >
             <Icon name="user" size={18} />
             <span className="account-chip__label">{user ? username : 'Sign in'}</span>
-          </a>
-          <a
-            className="squad-chip squad-chip--count"
-            href="#battle"
-            aria-label={`Team Battle squad: ${squadSize} ${squadSize === 1 ? 'player' : 'players'}`}
-          >
-            <Icon name="users" size={18} />
-            <span className="squad-chip__count">{squadSize}</span>
           </a>
           <button
             type="button"

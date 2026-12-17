@@ -2,7 +2,6 @@ import { useFetch } from '../hooks/useFetch'
 import { COMPETITIONS, fetchMatches, footballDataUrl } from '../api/footballData'
 import { addDays, formatLongDate, todayKey, toDateKey } from '../utils/dates'
 import { FetchError, LoadingRows } from './FetchStatus'
-import ErrorToggle from './ErrorToggle'
 import Icon from './Icon'
 import PageHero from './PageHero'
 import MatchList from './MatchList'
@@ -11,7 +10,7 @@ const COMPETITION_CODES = COMPETITIONS.map((competition) => competition.code).jo
 
 // Every game in the six competitions on one day, in the user's local time.
 // `schedule.date` is null for today; the filter only narrows games already loaded.
-function SchedulePage({ schedule, onScheduleChange, simulateError, onSimulateErrorChange }) {
+function SchedulePage({ schedule, onScheduleChange, simulateError }) {
   const today = todayKey()
   const date = schedule.date ?? today
   const { competition } = schedule
@@ -137,10 +136,6 @@ function SchedulePage({ schedule, onScheduleChange, simulateError, onSimulateErr
         </div>
 
         <div className="schedule__groups">{renderGames()}</div>
-
-        <div className="page__footer">
-          <ErrorToggle checked={simulateError} onChange={onSimulateErrorChange} />
-        </div>
       </div>
     </main>
   )
