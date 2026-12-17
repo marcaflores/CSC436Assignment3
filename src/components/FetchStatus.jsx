@@ -26,6 +26,22 @@ export function LoadingGrid({ label, tiles = 9 }) {
   )
 }
 
+// Skeletons shaped like news cards: an image block and two text lines.
+export function LoadingCards({ label, cards = 6 }) {
+  return (
+    <div className="news-grid" role="status">
+      <span className="visually-hidden">{label}</span>
+      {Array.from({ length: cards }, (_, index) => (
+        <div key={index} className="skeleton skeleton--card" aria-hidden="true">
+          <span className="skeleton__image" />
+          <span className="skeleton__line" />
+          <span className="skeleton__line skeleton__line--short" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function FetchError({ title, error, onRetry }) {
   return (
     <div className="fetch-error" role="alert">

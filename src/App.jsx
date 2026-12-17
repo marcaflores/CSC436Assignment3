@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import ExplorePage from './components/ExplorePage'
 import SchedulePage from './components/SchedulePage'
+import NewsPage from './components/NewsPage'
 import PageHero from './components/PageHero'
 import ErrorBoundary from './components/ErrorBoundary'
 import ScoutPlayers from './components/ScoutPlayers'
@@ -48,6 +49,7 @@ function App() {
 
   const [explore, setExplore] = useState(INITIAL_EXPLORE)
   const [schedule, setSchedule] = useState(INITIAL_SCHEDULE)
+  const [newsCode, setNewsCode] = useState(COMPETITIONS[0].code)
   // One switch for every page, so the error state is on or off everywhere.
   const [simulateError, setSimulateError] = useState(false)
   // The squad and both lineups are saved, so a reload doesn't throw away the user's work.
@@ -149,6 +151,15 @@ function App() {
           <SchedulePage
             schedule={schedule}
             onScheduleChange={setSchedule}
+            simulateError={simulateError}
+            onSimulateErrorChange={setSimulateError}
+          />
+        )}
+
+        {page === 'news' && (
+          <NewsPage
+            code={newsCode}
+            onCodeChange={setNewsCode}
             simulateError={simulateError}
             onSimulateErrorChange={setSimulateError}
           />

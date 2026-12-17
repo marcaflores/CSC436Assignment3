@@ -1,4 +1,4 @@
-// The three pages. Each one has its own #hash, so links can be shared and the browser's back
+// The pages, in nav order. Each one has its own #hash, so links can be shared and the browser's back
 // button moves between pages.
 export const PAGES = [
   {
@@ -12,6 +12,12 @@ export const PAGES = [
     label: 'Schedule',
     icon: 'calendar',
     lead: 'Every game by day, with live scores and kick-off times in your time zone.',
+  },
+  {
+    id: 'news',
+    label: 'News',
+    icon: 'newspaper',
+    lead: 'The latest stories from ESPN for each league and the Champions League.',
   },
   {
     id: 'builder',

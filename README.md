@@ -15,6 +15,7 @@ KickoffFC has three pages. **Explore** covers the top five European leagues and 
 - **Club pages (Explore):** click a club in the table for its coach, stadium, founding year and colours, its place in the table, its last 5 results and next 3 games in every competition, and its current squad grouped by position with age and nationality. In a past season, the results are that season's last 5 games
 - **Schedule:** Yesterday, Today and Tomorrow buttons, previous and next day arrows, and a date picker. Games are grouped by competition, in your time zone, and a menu narrows them to one competition (with how many games each has that day)
 - **Match details:** click any game in Explore or Schedule for its timeline (goals, cards and substitutions by minute), both lineups and formations, match stats (possession, shots, passes and more), head-to-head record, and each club's last five results. Before kick-off it shows the head-to-head and form, and says when lineups and stats will appear
+- **News:** the latest ESPN stories for each league and the Champions League, with photos, bylines and how long ago each was published. Filter headlines by any word, such as a club (accents optional). Each card opens the full story on ESPN
 - **Real squads in the builder:** browse the same five leagues and see each club's current squad with player photos and club crests
 - **Real ratings:** each player's OVR comes from their average match rating in 2024–25. Players who weren't at the club that season, usually new signings, get an estimate marked **est.**: the club's average for their position, a little lower for players under 21. Estimates cost no extra requests
 - **Search and filter:** search a club's squad by name on both pages (accents optional, so "odegaard" finds "Ødegaard"), and filter by position in the builder. Both work on the squad already loaded, so typing never sends a request
@@ -32,7 +33,7 @@ KickoffFC has three pages. **Explore** covers the top five European leagues and 
 
 ## Triggering the error state
 
-Check **Simulate API failure** at the bottom of the Explore or Schedule page, or at the bottom of the Scout Players panel in the Team Builder. It's one setting, shared by all three pages. Requests then go to a URL that can't resolve, and every panel that loads data shows its error message with a **Try again** button. Uncheck it to load the data again. Going offline and opening something you haven't opened yet shows the same error with an offline message.
+Check **Simulate API failure** at the bottom of the Explore, Schedule or News page, or at the bottom of the Scout Players panel in the Team Builder. It's one setting, shared by every page. Requests then go to a URL that can't resolve, and every panel that loads data shows its error message with a **Try again** button. Uncheck it to load the data again. Going offline and opening something you haven't opened yet shows the same error with an offline message.
 
 ## The APIs
 
@@ -63,7 +64,7 @@ The competition endpoints take `?season=YYYY` for a past season, and leave it of
 - **Old group stages come as one table.** The 2023–24 Champions League groups are returned as one 32-club table, which the page notes.
 - **No assists this season.** The current season's top scorers come without assists, so only goals and games show. Past seasons include them.
 
-### ESPN (match details)
+### ESPN (match details and News)
 
 ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't documented or supported by ESPN, but it's public, needs no key and allows browser requests. It has what football-data.org's free plan doesn't: lineups, formations, a minute-by-minute timeline and match stats.
 
@@ -71,6 +72,7 @@ ESPN's site API (`site.api.espn.com/apis/site/v2/sports/soccer/…`) isn't docum
 |---|---|
 | `/{league}/scoreboard?dates=YYYYMMDD` | that day's games, to find ESPN's id for the football-data.org match |
 | `/{league}/summary?event=…` | the timeline, lineups, formations, stats, venue, attendance and last five results |
+| `/{league}/news?limit=30` | the News page's stories |
 
 - **Matching the two APIs.** A game is the same game when it kicks off within 3 hours and both clubs match, by three-letter code or by a shared distinctive word in the name ("Wolverhampton Wanderers FC" and "Wolverhampton Wanderers").
 - **One date only.** The scoreboard rejects date ranges, and European kick-offs fall on the same calendar day in UTC and in ESPN's US Eastern dates.
@@ -147,6 +149,7 @@ src/
     TopScorers.jsx      top 10 scorers
     ClubView.jsx        a club's info, games and squad with search
     SchedulePage.jsx    one day's games in every competition, with day picker and filter
+    NewsPage.jsx        ESPN stories per competition, with a headline filter
     MatchDetails.jsx    match dialog: score, venue, and the Timeline / Lineups / Stats / Head-to-head tabs
     MatchTimeline.jsx   goals, cards and substitutions by minute
     MatchLineups.jsx    both starting elevens with formation, then the bench
@@ -172,7 +175,7 @@ src/
     SlotPicker.jsx      list of players for a clicked position
     TeamSummary.jsx     lineup stats, kick off button, match result
   data/formations.js    formation layouts
-  data/pages.js         the three pages and their #hash links
+  data/pages.js         the pages and their #hash links
   utils/dates.js        local "YYYY-MM-DD" days for the Schedule page
   utils/normalize.js    accent-insensitive text for search
   utils/teamStats.js    lineup averages and match scoring
