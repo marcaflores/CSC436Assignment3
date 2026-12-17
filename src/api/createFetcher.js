@@ -1,5 +1,6 @@
 // Builds a fetcher for useFetch with the protections both APIs need: a localStorage cache,
-// pacing under a per-minute rate limit, and sharing of identical requests already in flight.
+// pacing under a per-minute rate limit, sharing of identical requests already in flight, and a
+// check that every response has the shape the app reads before it is used or cached.
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -23,6 +24,7 @@ function isBroken(url) {
 
 /**
  * @param {object} options
+ * @param {string} options.name             the API's name, for error messages
  * @param {string} options.cachePrefix      localStorage key prefix
  * @param {number} options.cacheTtlMs       how long a successful response is reused
  * @param {number} options.rateLimit        requests allowed per minute
@@ -30,8 +32,19 @@ function isBroken(url) {
  * @param {string} options.networkError     message when the request can't be sent at all
  * @param {(response: Response, body: any) => string | null} options.getError
  *        returns a human-readable message when the response is an error, or null when it's fine
+ * @param {(body: object) => boolean} [options.isValid]
+ *        the shape every successful body from this API has, checked before anything is cached
  */
-export function createFetcher({ cachePrefix, cacheTtlMs, rateLimit, headers, networkError, getError }) {
+export function createFetcher({
+  name,
+  cachePrefix,
+  cacheTtlMs,
+  rateLimit,
+  headers,
+  networkError,
+  getError,
+  isValid = () => true,
+}) {
   function readCache(url) {
     try {
       const entry = JSON.parse(localStorage.getItem(cachePrefix + url))
@@ -65,7 +78,7 @@ export function createFetcher({ cachePrefix, cacheTtlMs, rateLimit, headers, net
     }
   }
 
-  async function request(url) {
+  async function request(url, expected) {
     if (!isBroken(url)) await waitForRateLimit()
 
     let response
@@ -78,14 +91,24 @@ export function createFetcher({ cachePrefix, cacheTtlMs, rateLimit, headers, net
     }
 
     let body = null
+    let isJson = true
     try {
       body = await response.json()
     } catch {
-      // Not JSON; getError still gets the status code to work with.
+      // Not JSON. getError still gets the status code, so error responses keep their message.
+      isJson = false
     }
 
     const message = getError(response, body)
     if (message) throw new Error(message)
+
+    // A "200 OK" can still be unusable: not JSON at all, or JSON that's missing what the panel
+    // reads. Both become errors here, so the panel shows its error card instead of crashing on
+    // null.standings, and nothing bad is cached.
+    if (!isJson) throw new Error(`${name} sent a response that couldn't be read. Try again in a moment.`)
+    if (!isUsable(body, expected)) {
+      throw new Error(`${name} sent ${expected.what} in an unexpected format. Try again in a moment.`)
+    }
 
     writeCache(url, body)
     return body
@@ -95,14 +118,32 @@ export function createFetcher({ cachePrefix, cacheTtlMs, rateLimit, headers, net
   // an effect twice in development) shares the first request instead of spending another one.
   const inFlight = new Map()
 
+  // Builds a fetcher for useFetch that only accepts bodies passing `expected.check`.
   // Resolves with the parsed body or rejects with a human-readable Error.
-  return function fetcher(url, signal) {
-    const cached = readCache(url)
-    if (cached) return Promise.resolve(cached)
+  function makeFetcher(expected) {
+    return function fetcher(url, signal) {
+      const cached = readCache(url)
+      // A cached body is checked too, so data saved by an older version can't crash a panel.
+      if (cached && isUsable(cached, expected)) return Promise.resolve(cached)
 
-    if (!inFlight.has(url)) {
-      inFlight.set(url, request(url).finally(() => inFlight.delete(url)))
+      if (!inFlight.has(url)) {
+        inFlight.set(url, request(url, expected).finally(() => inFlight.delete(url)))
+      }
+      return abortable(inFlight.get(url), signal)
     }
-    return abortable(inFlight.get(url), signal)
   }
+
+  // Every body must be a JSON object that passes the API's own check, then the endpoint's.
+  function isUsable(body, expected) {
+    return typeof body === 'object' && body !== null && isValid(body) && expected.check(body)
+  }
+
+  const fetcher = makeFetcher({ what: 'data', check: () => true })
+
+  // fetcher.expecting('the league table', (body) => Array.isArray(body.standings)) gives a
+  // fetcher that also checks the fields one panel reads. Create these once, outside any
+  // component, like every fetcher passed to useFetch.
+  fetcher.expecting = (what, check) => makeFetcher({ what, check })
+
+  return fetcher
 }

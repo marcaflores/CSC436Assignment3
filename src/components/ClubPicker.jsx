@@ -1,10 +1,10 @@
 import { useFetch } from '../hooks/useFetch'
-import { apiUrl, fetchApiFootball, SEASON } from '../api/apiFootball'
+import { apiUrl, fetchTeams, SEASON } from '../api/apiFootball'
 import { FetchError, LoadingGrid } from './FetchStatus'
 
 function ClubPicker({ leagueId, simulateError, onSelect }) {
   const url = apiUrl('/teams', { league: leagueId, season: SEASON }, { broken: simulateError })
-  const { data, loading, error, retry } = useFetch(url, fetchApiFootball)
+  const { data, loading, error, retry } = useFetch(url, fetchTeams)
 
   if (loading) return <LoadingGrid label="Loading clubs…" />
   if (error) return <FetchError title="Couldn't load clubs" error={error} onRetry={retry} />

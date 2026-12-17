@@ -25,7 +25,8 @@ export function footballDataUrl(path, params = {}, { broken = false } = {}) {
 
 // No daily cap on the free plan, only 10 requests a minute. Scores change during the day,
 // so responses are only reused for 10 minutes.
-export const fetchFootballData = createFetcher({
+const fetchFootballData = createFetcher({
+  name: 'football-data.org',
   cachePrefix: 'football-data:',
   cacheTtlMs: 10 * 60 * 1000,
   rateLimit: 10,
@@ -39,6 +40,21 @@ export const fetchFootballData = createFetcher({
     return `football-data.org: ${body?.message ?? `error (HTTP ${response.status})`}`
   },
 })
+
+// One fetcher per endpoint, each checking the fields its panel reads, so a "200 OK" in the wrong
+// shape shows that panel's error card instead of crashing the page.
+export const fetchStandings = fetchFootballData.expecting(
+  'the league table',
+  (body) => Array.isArray(body.standings) && typeof body.season?.startDate === 'string',
+)
+export const fetchMatches = fetchFootballData.expecting('the games', (body) => Array.isArray(body.matches))
+export const fetchScorers = fetchFootballData.expecting('the top scorers', (body) =>
+  Array.isArray(body.scorers),
+)
+export const fetchTeam = fetchFootballData.expecting(
+  'the club',
+  (body) => typeof body.name === 'string' && (body.squad === undefined || Array.isArray(body.squad)),
+)
 
 // 2025 → "2025–26"
 export function yearLabel(startYear) {

@@ -1,5 +1,5 @@
 import { useFetch } from '../hooks/useFetch'
-import { fetchFootballData, footballDataUrl } from '../api/footballData'
+import { fetchMatches, footballDataUrl } from '../api/footballData'
 import { FetchError, LoadingRows } from './FetchStatus'
 import MatchList from './MatchList'
 
@@ -12,7 +12,7 @@ function MatchdayResults({ competition, query, simulateError }) {
         broken: simulateError,
       })
     : null
-  const { data, error, retry } = useFetch(url, fetchFootballData)
+  const { data, error, retry } = useFetch(url, fetchMatches)
 
   function renderMatches() {
     if (error) return <FetchError title="Couldn't load the matches" error={error} onRetry={retry} />

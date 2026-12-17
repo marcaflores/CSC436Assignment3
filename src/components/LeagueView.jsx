@@ -1,6 +1,6 @@
 import { useFetch } from '../hooks/useFetch'
 import {
-  fetchFootballData,
+  fetchStandings,
   footballDataUrl,
   PAST_SEASONS,
   seasonLabel,
@@ -22,7 +22,7 @@ function LeagueView({ competition, seasonYear, onSeasonChange, simulateError, on
     seasonParams,
     { broken: simulateError },
   )
-  const standings = useFetch(standingsUrl, fetchFootballData)
+  const standings = useFetch(standingsUrl, fetchStandings)
   const season = standings.data?.season
 
   // Which games to show beside the table: a past Champions League season's final, a past

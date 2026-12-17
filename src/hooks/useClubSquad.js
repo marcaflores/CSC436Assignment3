@@ -3,7 +3,7 @@ import { useFetch } from './useFetch'
 import {
   apiUrl,
   fetchAllPages,
-  fetchApiFootball,
+  fetchSquad,
   SEASON,
   toRatingsById,
   toSquadPlayers,
@@ -15,7 +15,7 @@ export function useClubSquad(club, simulateError) {
   // Who is in the squad now, and how they rated last season.
   const squadUrl = apiUrl('/players/squads', { team: club.id }, { broken: simulateError })
   const statsUrl = apiUrl('/players', { team: club.id, season: SEASON }, { broken: simulateError })
-  const squadRequest = useFetch(squadUrl, fetchApiFootball)
+  const squadRequest = useFetch(squadUrl, fetchSquad)
   const statsRequest = useFetch(statsUrl, fetchAllPages)
 
   const squadData = squadRequest.data

@@ -1,5 +1,5 @@
 import { useFetch } from '../hooks/useFetch'
-import { fetchFootballData, footballDataUrl } from '../api/footballData'
+import { fetchScorers, footballDataUrl } from '../api/footballData'
 import { FetchError, LoadingRows } from './FetchStatus'
 
 function TopScorers({ competition, seasonParams, simulateError }) {
@@ -8,7 +8,7 @@ function TopScorers({ competition, seasonParams, simulateError }) {
     { ...seasonParams, limit: 10 },
     { broken: simulateError },
   )
-  const { data, loading, error, retry } = useFetch(url, fetchFootballData)
+  const { data, loading, error, retry } = useFetch(url, fetchScorers)
 
   function renderList() {
     if (loading) return <LoadingRows label="Loading top scorers…" />

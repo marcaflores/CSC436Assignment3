@@ -29,10 +29,11 @@ export function apiUrl(path, params, { broken = false } = {}) {
   return `${broken ? BROKEN_BASE_URL : BASE_URL}${path}?${query}`
 }
 
-// Fetcher for useFetch. The free plan allows 100 requests a day, so successful responses are
-// cached for 12 hours. It also allows only 10 a minute: going over returns a 429 without CORS
-// headers, which the browser hides as a network error, so requests are paced to stay under it.
-export const fetchApiFootball = createFetcher({
+// The free plan allows 100 requests a day, so successful responses are cached for 12 hours.
+// It also allows only 10 a minute: going over returns a 429 without CORS headers, which the
+// browser hides as a network error, so requests are paced to stay under it.
+const fetchApiFootball = createFetcher({
+  name: 'API-Football',
   cachePrefix: 'api-football:',
   cacheTtlMs: 12 * 60 * 60 * 1000,
   rateLimit: 10,
@@ -46,18 +47,37 @@ export const fetchApiFootball = createFetcher({
     const messages = Object.values(body?.errors ?? {})
     return messages.length > 0 ? `API-Football: ${messages.join(' ')}` : null
   },
+  // Every API-Football answer wraps its data in a `response` list.
+  isValid: (body) => Array.isArray(body.response),
 })
+
+// One fetcher per endpoint, each checking the fields the app reads from it, so a "200 OK" in the
+// wrong shape becomes an error card instead of a crash.
+export const fetchTeams = fetchApiFootball.expecting('the clubs', (body) =>
+  body.response.every((entry) => typeof entry?.team?.id === 'number'),
+)
+export const fetchSquad = fetchApiFootball.expecting(
+  'the squad',
+  (body) => body.response.length === 0 || Array.isArray(body.response[0]?.players),
+)
+const fetchStatsPage = fetchApiFootball.expecting(
+  'the player stats',
+  (body) =>
+    typeof body.paging?.total === 'number' &&
+    body.response.every((entry) => entry?.player && Array.isArray(entry.statistics)),
+)
 
 // The free plan rejects any page past 3, so stats beyond that are skipped.
 const MAX_PAGE = 3
 
-// Fetcher for paginated endpoints: loads every page and merges them into one `response` list.
+// Fetcher for the paginated stats endpoint: loads every page and merges them into one
+// `response` list.
 export async function fetchAllPages(url, signal) {
-  const first = await fetchApiFootball(`${url}&page=1`, signal)
+  const first = await fetchStatsPage(`${url}&page=1`, signal)
   const lastPage = Math.min(first.paging.total, MAX_PAGE)
   const rest = await Promise.all(
     Array.from({ length: lastPage - 1 }, (_, index) =>
-      fetchApiFootball(`${url}&page=${index + 2}`, signal),
+      fetchStatsPage(`${url}&page=${index + 2}`, signal),
     ),
   )
   return { ...first, response: [first, ...rest].flatMap((page) => page.response) }

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useFetch } from '../hooks/useFetch'
 import {
   ageFrom,
-  fetchFootballData,
+  fetchMatches,
+  fetchTeam,
   footballDataUrl,
   groupSquad,
   seasonLabel,
@@ -32,8 +33,8 @@ function ClubView({ club, simulateError, headingRef }) {
     { season: season.startDate.slice(0, 4) },
     { broken: simulateError },
   )
-  const team = useFetch(teamUrl, fetchFootballData)
-  const matches = useFetch(matchesUrl, fetchFootballData)
+  const team = useFetch(teamUrl, fetchTeam)
+  const matches = useFetch(matchesUrl, fetchMatches)
 
   function renderInfo() {
     if (team.loading) return <LoadingRows label="Loading club info…" rows={2} />

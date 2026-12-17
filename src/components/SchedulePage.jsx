@@ -1,5 +1,5 @@
 import { useFetch } from '../hooks/useFetch'
-import { COMPETITIONS, fetchFootballData, footballDataUrl } from '../api/footballData'
+import { COMPETITIONS, fetchMatches, footballDataUrl } from '../api/footballData'
 import { addDays, formatLongDate, todayKey, toDateKey } from '../utils/dates'
 import { FetchError, LoadingRows } from './FetchStatus'
 import ErrorToggle from './ErrorToggle'
@@ -23,7 +23,7 @@ function SchedulePage({ schedule, onScheduleChange, simulateError, onSimulateErr
     { dateFrom: addDays(date, -1), dateTo: addDays(date, 2), competitions: COMPETITION_CODES },
     { broken: simulateError },
   )
-  const { data, loading, error, retry } = useFetch(url, fetchFootballData)
+  const { data, loading, error, retry } = useFetch(url, fetchMatches)
 
   const dayMatches = (data?.matches ?? []).filter(
     (match) => toDateKey(new Date(match.utcDate)) === date,
